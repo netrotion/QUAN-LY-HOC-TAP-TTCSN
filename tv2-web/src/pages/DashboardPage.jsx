@@ -1027,26 +1027,18 @@ export function DashboardPage({ mountedRouteSummary }) {
       </section>
 
       {/* SECTION 4: CURRENT ENROLLED COURSES TABLE & PREREQUISITES */}
-      <section className="haui-stat-card" style={{ gap: '20px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-          <div>
-            <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--color-ink)', margin: 0, letterSpacing: '-0.01em' }}>
-              Học phần đang theo học
-            </h2>
-          </div>
-        </div>
-
-        {/* Data Table Container */}
-        <div style={{ overflowX: 'auto', width: '100%' }}>
-          {inProgressCoursesList.length === 0 ? (
-            <div style={{ padding: '36px 20px', textAlign: 'center', backgroundColor: 'var(--color-surface-alt)', borderRadius: '16px', border: '1px solid var(--color-hairline)' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '36px', color: 'var(--color-mid-gray)', marginBottom: '8px' }}>school</span>
-              <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-ink)', margin: '0 0 4px' }}>Chưa có dữ liệu học phần đang học</h3>
-              <p style={{ fontSize: '13px', color: 'var(--color-mid-gray)', margin: '0', maxWidth: '520px', marginInline: 'auto' }}>
-                Hiện tại chưa ghi nhận học phần nào đang theo học trong học kỳ này. Khi bạn cập nhật bảng điểm từ cổng sv.haui.edu.vn hoặc đăng ký môn học mới, danh sách sẽ tự động hiển thị tại đây.
-              </p>
+      {inProgressCoursesList.length > 0 && (
+        <section className="haui-stat-card" style={{ gap: '20px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+            <div>
+              <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--color-ink)', margin: 0, letterSpacing: '-0.01em' }}>
+                Học phần đang theo học
+              </h2>
             </div>
-          ) : (
+          </div>
+
+          {/* Data Table Container */}
+          <div style={{ overflowX: 'auto', width: '100%' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
               <thead>
                 <tr style={{ color: 'var(--color-mid-gray)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.04em', backgroundColor: '#fafafa' }}>
@@ -1095,9 +1087,9 @@ export function DashboardPage({ mountedRouteSummary }) {
                 ))}
               </tbody>
             </table>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* SECTION 6: LỘ TRÌNH ĐỀ XUẤT 18 TÍN CHỈ & MÔN NỢ TIÊN QUYẾT */}
       <div className="haui-dashboard-detail-grid">

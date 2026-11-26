@@ -178,9 +178,9 @@ test('5. Các mục chưa có dữ liệu hiển thị thông báo trạng thái
   const dashFile = path.resolve(__dirname, '../src/pages/DashboardPage.jsx');
   const code = fs.readFileSync(dashFile, 'utf-8');
 
-  // 1. Học phần đang học: có xử lý empty state khi không có môn đang học
-  assert.ok(code.includes('Chưa có dữ liệu học phần đang học'));
-  assert.ok(code.includes('inProgressCoursesList.length === 0'));
+  // 1. Chỉ hiển thị cả mục Học phần đang theo học khi có dữ liệu
+  assert.match(code, /\{inProgressCoursesList\.length > 0 && \(\s*<section[^>]*>[\s\S]*?Học phần đang theo học[\s\S]*?inProgressCoursesList\.map[\s\S]*?<\/section>\s*\)\}/);
+  assert.doesNotMatch(code, /Chưa có dữ liệu học phần đang học/);
 
   // 2. Lộ trình học kỳ kế tiếp: có xử lý empty state khi chưa có kế hoạch
   assert.ok(code.includes('Chưa có lộ trình học kỳ kế tiếp'));
