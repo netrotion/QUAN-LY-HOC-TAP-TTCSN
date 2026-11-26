@@ -394,6 +394,7 @@ class PlannerStore {
     this.apiError = null;
     this.loading = false;
     this.isLive = false;
+    this.previewStudentId = undefined;
   }
 
   subscribe(listener) {
@@ -994,10 +995,14 @@ class PlannerStore {
    */
   async fetchPlansAsync(api, preferredPlanId = null) {
     if (!api) return { success: false, message: 'Thiếu API client' };
+    const currentStudentId = () => api.getConfig?.()?.sessionStudent?.studentId ?? null;
+    const studentId = currentStudentId();
+    const hasPreview = () => this.plan.planVersion === null && this.previewStudentId === studentId;
     this.loading = true;
     this.notify();
     try {
       const listRes = await plannerApi.listStudyPlans(api);
+      if (currentStudentId() !== studentId) return { success: false };
       const plans = Array.isArray(listRes?.plans) ? listRes.plans : [];
       this.isLive = true;
       this.apiError = null;
@@ -1024,21 +1029,18 @@ class PlannerStore {
           note: p.sourcePlanId ? `Kế thừa từ ${p.sourcePlanId}` : 'Kế hoạch học tập'
         }));
 
-        let target = null;
-        if (preferredPlanId) {
-          target = plans.find((p) => p.planId === preferredPlanId);
-        }
-        if (!target) {
-          target = plans.find((p) => p.status === PLAN_STATUSES.ACTIVE) || plans[0];
-        }
+        const preferred = preferredPlanId && plans.find((p) => p.planId === preferredPlanId);
+        // Tải lịch sử khi đổi trang, giữ phương án đang chỉnh cho tới khi người dùng mở bản khác.
+        if (!preferred && hasPreview()) return { success: true, count: plans.length };
 
-        if (target) {
-          const detail = await plannerApi.getStudyPlan(api, target.planId);
-          this.loadPlanDetail(detail);
-        }
+        const target = preferred || plans.find((p) => p.status === PLAN_STATUSES.ACTIVE) || plans[0];
+        const detail = await plannerApi.getStudyPlan(api, target.planId);
+        if (currentStudentId() !== studentId) return { success: false };
+        if (preferred || !hasPreview()) this.loadPlanDetail(detail);
       } else {
-        // Máy chủ chưa có kế hoạch nào: bỏ fixture để không hiển thị kế hoạch mẫu như dữ liệu thật
         this.history = [];
+        if (hasPreview()) return { success: true, count: 0 };
+        // Máy chủ chưa có kế hoạch nào: bỏ fixture để không hiển thị kế hoạch mẫu như dữ liệu thật
         this.plan = {
           ...clone(INITIAL_MULTI_SEMESTER_PLAN),
           planId: null,
@@ -1075,6 +1077,7 @@ class PlannerStore {
    */
   async generatePlanAsync(api, options = {}) {
     if (!api) return { success: false, message: 'Thiếu API client' };
+    const studentId = api.getConfig?.()?.sessionStudent?.studentId ?? null;
     this.loading = true;
     this.notify();
     try {
@@ -1086,6 +1089,7 @@ class PlannerStore {
         selectedRetakeCourseCodes: options.selectedRetakeCourseCodes || [],
         dataRevision: options.dataRevision || this.plan.dataRevision || null
       });
+      if ((api.getConfig?.()?.sessionStudent?.studentId ?? null) !== studentId) return { success: false };
 
       this.isLive = true;
       this.apiError = null;
@@ -1106,6 +1110,7 @@ class PlannerStore {
       }));
 
       // Kế hoạch được sinh luôn ở DRAFT, chưa lưu (planId/planVersion null)
+      this.previewStudentId = studentId;
       this.plan = {
         ...this.plan,
         planId: null,

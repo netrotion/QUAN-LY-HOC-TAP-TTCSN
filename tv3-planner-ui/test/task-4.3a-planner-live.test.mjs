@@ -525,6 +525,28 @@ test('Task 4.3a - 6: Mở lại sau reload (GET /planner/plans & GET /planner/pl
   assert.equal(originalArchived.status, 'ARCHIVED');
 });
 
+test('Giữ phương án vừa tạo và môn đã chỉnh khi tải lại danh sách kế hoạch', async () => {
+  const api = createLivePlannerMockApi({ plans: [] });
+  await plannerStore.fetchPlansAsync(api);
+  const generated = await plannerStore.generatePlanAsync(api);
+  assert.equal(generated.success, true);
+  assert.equal(plannerStore.removeCourseFromSemester('2026_1', 'MATH1002'), true);
+  const editedPlan = plannerStore.getPlan();
+
+  await plannerStore.fetchPlansAsync(api);
+  assert.equal(plannerStore.getPlan(), editedPlan);
+  assert.deepEqual(plannerStore.getHistory(), []);
+
+  const savedPlan = createLivePlannerMockApi()._store.plans[0];
+  api._store.plans.push(savedPlan);
+  await plannerStore.fetchPlansAsync(api);
+  assert.equal(plannerStore.getPlan(), editedPlan);
+  assert.equal(plannerStore.getHistory()[0].planId, savedPlan.planId);
+
+  await plannerStore.fetchPlansAsync(api, savedPlan.planId);
+  assert.equal(plannerStore.getPlan().planId, savedPlan.planId);
+});
+
 test('Task 4.3a - 7: Giữ nguyên nội dung khi API lỗi (Save, Validate, Generate, Activate, Delete thất bại)', async () => {
   // Mock API lỗi kết nối máy chủ
   const brokenApi = {
