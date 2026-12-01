@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAnimatedNavigate } from '../components/layout/animatedNavigation.jsx';
 import { api } from '../services/apiClient.js';
 import { plannerStore, PLAN_STATUSES } from '@haui/planner-ui';
+import { SvgIcon } from '../components/ui/SvgIcon.jsx';
 
 /**
  * PlanHistoryPage — /plan-history route
@@ -118,7 +119,7 @@ export function PlanHistoryPage() {
 
       {historyList.length === 0 ? (
         <div style={{ ...s.card, padding: '48px 24px', textAlign: 'center', margin: '16px auto', maxWidth: '640px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-          <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--color-mid-gray)', marginBottom: '4px' }}>folder_open</span>
+          <SvgIcon name="folder_open" size={48} style={{ color: 'var(--color-mid-gray)', marginBottom: '4px' }} />
           <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-ink)', margin: 0 }}>Chưa có lịch sử phiên bản kế hoạch</h2>
           <p style={{ fontSize: '14px', color: 'var(--color-mid-gray)', margin: '0 0 16px', maxWidth: '480px', lineHeight: 1.6 }}>
             {isStudentEmpty
@@ -127,7 +128,7 @@ export function PlanHistoryPage() {
           </p>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button type="button" className="haui-pill-btn-dark" onClick={() => navigate('/planner')}>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>calendar_add_on</span>
+              <SvgIcon name="calendar_add_on" size={16} />
               <span>Lập kế hoạch học tập</span>
             </button>
           </div>
@@ -215,7 +216,7 @@ export function PlanHistoryPage() {
                   <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                     {statusKey === 'ACTIVE' && (
                       <span style={{ ...s.pill, background: 'var(--color-ink)', color: 'var(--color-paper)' }}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>check_circle</span>
+                        <SvgIcon name="check_circle" size={14} />
                         Hiện tại
                       </span>
                     )}
@@ -240,7 +241,7 @@ export function PlanHistoryPage() {
                       onClick={() => navigate(`/planner?plan_id=${h.planId || h.id}`)}
                       title="Mở trong Planner"
                     >
-                      <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>open_in_new</span>
+                      <SvgIcon name="open_in_new" size={18} />
                     </button>
                   </div>
                 </div>

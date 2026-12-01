@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useAnimatedNavigate } from '../components/layout/animatedNavigation.jsx';
 import { logoutStudent } from '../services/academicStore.js';
 import { Select } from '../components/ui/Select.jsx';
+import { SvgIcon } from '../components/ui/SvgIcon.jsx';
 
 // ponytail: all styles inline using CSS vars — no new CSS file needed
 
@@ -41,7 +42,7 @@ function Toast({ message, onClose }) {
   if (!message) return null;
   return (
     <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 50, maxWidth: 420, background: 'var(--color-paper)', border: '1px solid var(--color-hairline)', color: 'var(--color-ink)', borderRadius: 9999, padding: '12px 20px', boxShadow: '0 8px 30px rgba(0,0,0,0.12)', display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, fontWeight: 500 }}>
-      <span className="material-symbols-outlined" style={{ fontSize: 20 }}>check_circle</span>
+      <SvgIcon name="check_circle" size={20} />
       <span>{message}</span>
     </div>
   );
@@ -193,7 +194,7 @@ export function SettingsPage() {
   };
 
   const ps = passStrength();
-  const Icon = ({ name, size = 20 }) => <span className="material-symbols-outlined" style={{ fontSize: size }}>{name}</span>;
+  const Icon = ({ name, size = 20 }) => <SvgIcon name={name} size={size} />;
 
   return (
     <div className="haui-page-container">
@@ -201,7 +202,7 @@ export function SettingsPage() {
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <nav className="haui-breadcrumb" aria-label="Đường dẫn trang">
-            <Link to="/" className="haui-breadcrumb__home"><span className="material-symbols-outlined haui-breadcrumb__icon" aria-hidden="true">home</span>Trang chủ</Link>
+            <Link to="/" className="haui-breadcrumb__home"><SvgIcon name="home" className="haui-breadcrumb__icon" />Trang chủ</Link>
             <span className="haui-breadcrumb__separator" aria-hidden="true">/</span>
             <span className="haui-breadcrumb__current" aria-current="page">Cài đặt</span>
           </nav>
@@ -410,7 +411,7 @@ function PasswordField({ label, value, onChange, placeholder }) {
       <div style={{ position: 'relative' }}>
         <input style={{ ...S.input, paddingRight: 44 }} type={show ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} required />
         <button type="button" onClick={() => setShow(!show)} style={{ position: 'absolute', right: 12, top: 6, background: 'none', border: 'none', color: 'var(--color-mid-gray)', cursor: 'pointer' }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>{show ? 'visibility_off' : 'visibility'}</span>
+          <SvgIcon name={show ? 'visibility_off' : 'visibility'} size={18} />
         </button>
       </div>
     </div>
@@ -437,10 +438,10 @@ function Modal({ title, icon, iconColor, onClose, actions, children }) {
       <div style={{ background: 'var(--color-paper)', borderRadius: 24, maxWidth: 480, width: '100%', padding: 32, border: '1px solid var(--color-hairline)', boxShadow: '0 8px 30px rgba(0,0,0,0.12)', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: iconColor || 'var(--color-ink)' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 24 }}>{icon}</span>
+            <SvgIcon name={icon} size={24} />
           </div>
           <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-mid-gray)' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 20 }}>close</span>
+            <SvgIcon name="close" size={20} />
           </button>
         </div>
         <div><h3 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>{title}</h3>{children}</div>

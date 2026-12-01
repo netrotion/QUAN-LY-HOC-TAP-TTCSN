@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { Link, useAnimatedNavigate } from '../components/layout/animatedNavigation.jsx';
 import { api } from '../services/apiClient.js';
 import { STUDENT_PERSONAS } from '../services/mockFixtures.js';
-import { Button, Card, EmptyState, Error as ErrorBox, Loading, Modal, Table } from '../components/ui/index.js';
+import { Button, Card, EmptyState, Error as ErrorBox, Loading, Modal, SvgIcon, Table } from '../components/ui/index.js';
 import {
   STUDENT_PRESETS,
   getAcademicSnapshot,
@@ -67,6 +67,47 @@ const RECOMMENDED_NEXT_SEMESTER_COURSES = Object.freeze([
 ]);
 
 const withoutParentheses = (value) => String(value ?? '').replace(/\s*\([^()]*\)/g, '').trim();
+
+const extractInProgressCourses = (rawAttempts) => {
+  if (!Array.isArray(rawAttempts) || rawAttempts.length === 0) return [];
+  const latestByCode = new Map();
+  const passedCodes = new Set();
+
+  for (const attempt of rawAttempts) {
+    if (!attempt || !attempt.courseCode) continue;
+    const code = String(attempt.courseCode).trim();
+    const statusUpper = String(attempt.status || '').trim().toUpperCase();
+    const letterUpper = attempt.letterGrade === null || attempt.letterGrade === undefined
+      ? ''
+      : String(attempt.letterGrade).trim().toUpperCase();
+
+    if (
+      statusUpper === 'PASSED' ||
+      statusUpper === 'PASSED_LOW' ||
+      statusUpper === 'EXEMPTED' ||
+      (letterUpper && letterUpper !== 'F' && letterUpper !== 'IN_PROGRESS' && letterUpper !== 'UNKNOWN')
+    ) {
+      passedCodes.add(code);
+    }
+    latestByCode.set(code, attempt);
+  }
+
+  const result = [];
+  for (const [code, attempt] of latestByCode.entries()) {
+    if (passedCodes.has(code)) continue;
+    const statusUpper = String(attempt.status || '').trim().toUpperCase();
+    const letterUpper = attempt.letterGrade === null || attempt.letterGrade === undefined
+      ? ''
+      : String(attempt.letterGrade).trim().toUpperCase();
+
+    if (statusUpper === 'IN_PROGRESS') {
+      result.push(attempt);
+    } else if ((!statusUpper || statusUpper === 'RECORDED') && (letterUpper === 'IN_PROGRESS' || (!letterUpper && (attempt.score10 === null || attempt.score10 === undefined || attempt.score10 === '')))) {
+      result.push(attempt);
+    }
+  }
+  return result;
+};
 
 /**
  * Màn hình 1: Trang chủ Dashboard Sinh viên (`/`) — TV2 Web Host
@@ -310,18 +351,6 @@ export function DashboardPage({ mountedRouteSummary }) {
     return trendCurrent;
   }, [academicStatus, transcriptData, studentSession, cpaValue, currentSemesterNum]);
 
-  const failedCoursesList = useMemo(() => {
-    if (academicStatus?.failedCourses && Array.isArray(academicStatus.failedCourses)) {
-      return academicStatus.failedCourses;
-    }
-    const rawAttempts =
-      transcriptData?.attempts ||
-      transcriptData?.records ||
-      getAcademicSnapshot().transcriptRecords ||
-      [];
-    return rawAttempts.filter((a) => a.letterGrade === 'F' || a.status === 'FAILED');
-  }, [academicStatus, transcriptData]);
-
   const hasTranscript = Boolean(
     studentSession?.hasTranscript !== false &&
     academicStatus &&
@@ -331,7 +360,7 @@ export function DashboardPage({ mountedRouteSummary }) {
   );
 
   const inProgressCoursesList = useMemo(() => {
-    if (!hasTranscript) return [];
+    if (studentSession?.hasTranscript === false) return [];
     if (academicStatus?.inProgressCourses && Array.isArray(academicStatus.inProgressCourses)) {
       return academicStatus.inProgressCourses;
     }
@@ -339,22 +368,30 @@ export function DashboardPage({ mountedRouteSummary }) {
       transcriptData?.attempts ||
       transcriptData?.records ||
       academicStatus?.attempts ||
-      getAcademicSnapshot().transcriptRecords ||
+      (api.isMockMode() ? getAcademicSnapshot().transcriptRecords : []) ||
       [];
-    return rawAttempts.filter(
-      (a) => a.status === 'IN_PROGRESS' || (a.letterGrade === null && (a.score10 === null || a.score10 === undefined))
-    );
-  }, [hasTranscript, academicStatus, transcriptData]);
+    return extractInProgressCourses(rawAttempts);
+  }, [studentSession, academicStatus, transcriptData]);
+
+  const totalInProgressCredits = useMemo(
+    () => inProgressCoursesList.reduce((sum, c) => sum + (Number(c.credits) || 0), 0),
+    [inProgressCoursesList]
+  );
 
   const nextSemesterPlan = useMemo(() => {
     if (!hasTranscript) return null;
-    const sem0 = plannerState.plan?.semesters?.[0];
-    if (sem0 && Array.isArray(sem0.courses) && sem0.courses.length > 0) {
+    const semesters = Array.isArray(plannerState.plan?.semesters) ? plannerState.plan.semesters : [];
+    const targetSem =
+      semesters.find(
+        (s) => Array.isArray(s?.courses) && s.courses.length > 0 && !/SPRING|SUMMER/i.test(String(s.semesterCode || ''))
+      ) || semesters.find((s) => Array.isArray(s?.courses) && s.courses.length > 0);
+    if (targetSem) {
       return {
-        semesterName: sem0.semesterName || sem0.semesterCode || 'Học kỳ 1 (Năm học kế tiếp)',
-        totalCredits: sem0.totalCredits || sem0.courses.reduce((sum, c) => sum + (Number(c.credits) || 0), 0),
-        workloadAssessment: sem0.workloadAssessment || 'Cân bằng tải chuẩn HaUI (18 Tín chỉ tối đa)',
-        courses: sem0.courses
+        semesterName: targetSem.semesterName || targetSem.semesterCode || 'Kỳ chính tiếp theo',
+        isAuxiliary: /SPRING|SUMMER/i.test(String(targetSem.semesterCode || '')),
+        totalCredits: targetSem.totalCredits || targetSem.courses.reduce((sum, c) => sum + (Number(c.credits) || 0), 0),
+        workloadAssessment: targetSem.workloadAssessment || 'Cân bằng tải chuẩn HaUI (18 Tín chỉ tối đa)',
+        courses: targetSem.courses
       };
     }
     return null;
@@ -639,9 +676,7 @@ export function DashboardPage({ mountedRouteSummary }) {
             onClick={() => navigate('/planner')}
             title="Mở giao diện lập kế hoạch học tập kỳ tới"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-              calendar_add_on
-            </span>
+            <SvgIcon name="calendar_add_on" size={18} />
             <span>Lập kế hoạch kỳ tới</span>
           </button>
         </div>
@@ -887,7 +922,7 @@ export function DashboardPage({ mountedRouteSummary }) {
           <div style={{ width: '100%', paddingTop: '16px', paddingBottom: '8px' }}>
             {semesterTrend.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--color-mid-gray)', backgroundColor: 'var(--color-canvas)', borderRadius: '16px' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '36px', marginBottom: '6px', opacity: 0.6 }}>query_stats</span>
+                <SvgIcon name="query_stats" size={36} style={{ marginBottom: '6px', opacity: 0.6 }} />
                 <p style={{ margin: '0', fontSize: '13px', color: 'var(--color-ink)', fontWeight: 500 }}>
                   Chưa có dữ liệu bảng điểm để biểu diễn biến thiên GPA &amp; CPA tích lũy.
                 </p>
@@ -1020,86 +1055,21 @@ export function DashboardPage({ mountedRouteSummary }) {
             <span style={{ color: 'var(--color-mid-gray)' }}>Cần hoàn thành ở Kỳ 7 &amp; 8</span>
             <Link to="/curriculum" style={{ color: 'var(--color-ink)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
               Xem sơ đồ cây môn
-              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>chevron_right</span>
+              <SvgIcon name="chevron_right" size={14} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* SECTION 4: CURRENT ENROLLED COURSES TABLE & PREREQUISITES */}
-      {inProgressCoursesList.length > 0 && (
-        <section className="haui-stat-card" style={{ gap: '20px' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-            <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--color-ink)', margin: 0, letterSpacing: '-0.01em' }}>
-                Học phần đang theo học
-              </h2>
-            </div>
-          </div>
-
-          {/* Data Table Container */}
-          <div style={{ overflowX: 'auto', width: '100%' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-              <thead>
-                <tr style={{ color: 'var(--color-mid-gray)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.04em', backgroundColor: '#fafafa' }}>
-                  <th style={{ padding: '12px 16px', borderRadius: '12px 0 0 12px' }}>Mã &amp; Tên học phần</th>
-                  <th style={{ padding: '12px 12px' }}>Tín chỉ</th>
-                  <th style={{ padding: '12px 16px' }}>Học kỳ</th>
-                  <th style={{ padding: '12px 16px' }}>Đánh giá quá trình</th>
-                  <th style={{ padding: '12px 16px' }}>Trạng thái / Lưu ý</th>
-                  <th style={{ padding: '12px 12px', textAlign: 'right', borderRadius: '0 12px 12px 0' }}>Chi tiết</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inProgressCoursesList.map((course) => (
-                  <tr key={course.courseCode} style={{ borderBottom: '1px solid var(--color-hairline)' }}>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ color: 'var(--color-ink)', fontWeight: 500 }}>{course.courseName || course.courseCode}</span>
-                        <span style={{ fontSize: '12px', color: 'var(--color-mid-gray)', fontFamily: 'var(--font-mono)' }}>{course.courseCode} &bull; {studentSession?.faculty || 'HaUI'}</span>
-                      </div>
-                    </td>
-                    <td style={{ padding: '14px 12px', color: 'var(--color-ink)', fontWeight: 500 }}>{course.credits} TC</td>
-                    <td style={{ padding: '14px 16px', color: 'var(--color-mid-gray)' }}>{course.semesterCode || 'Kỳ hiện tại'}</td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--color-canvas)', padding: '4px 10px', borderRadius: '9999px', fontSize: '12px', color: 'var(--color-ink)' }}>
-                        <span>Quá trình:</span>
-                        <strong>{course.score10 !== null && course.score10 !== undefined ? course.score10 : 'Đang cập nhật'}</strong>
-                      </div>
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '2px 10px', borderRadius: '9999px', fontSize: '12px', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)' }}>
-                        <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: 'var(--color-ink)' }} />
-                        Đang học
-                      </span>
-                    </td>
-                    <td style={{ padding: '14px 12px', textAlign: 'right' }}>
-                      <button
-                        type="button"
-                        className="haui-sidebar__profile-logout"
-                        title="Xem vị trí trên Cây môn học"
-                        onClick={() => navigate('/curriculum')}
-                      >
-                        <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>account_tree</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 6: LỘ TRÌNH ĐỀ XUẤT 18 TÍN CHỈ & MÔN NỢ TIÊN QUYẾT */}
+      {/* SECTION 6: CÁC HỌC PHẦN ĐANG HỌC & LỘ TRÌNH ĐỀ XUẤT */}
       <div className="haui-dashboard-detail-grid">
-        {/* Khối Môn Nợ Tiên Quyết */}
+        {/* Khối Các học phần đang học */}
         <Card
           className="haui-dashboard-panel haui-dashboard-panel--attention"
-          title="Học phần Cần lưu ý & Môn nợ Tiên quyết"
+          title="Các học phần đang học"
           variant="default"
           headerAction={
-            !hasTranscript ? (
+            !hasTranscript && inProgressCoursesList.length === 0 ? (
               <span
                 style={{
                   display: 'inline-flex',
@@ -1115,29 +1085,12 @@ export function DashboardPage({ mountedRouteSummary }) {
               >
                 Chưa có dữ liệu
               </span>
-            ) : failedCoursesList.length > 0 ? (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  padding: '4px 12px',
-                  borderRadius: '9999px',
-                  backgroundColor: 'var(--color-canvas)',
-                  color: 'var(--color-ink)',
-                  fontSize: '12px',
-                  fontWeight: 600
-                }}
-              >
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--color-ink)' }} />
-                {failedCoursesList.length} Môn nợ
-              </span>
             ) : (
               <span
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '4px',
+                  gap: '6px',
                   padding: '4px 12px',
                   borderRadius: '9999px',
                   backgroundColor: 'var(--color-canvas)',
@@ -1146,78 +1099,106 @@ export function DashboardPage({ mountedRouteSummary }) {
                   fontWeight: 600
                 }}
               >
-                Không có môn nợ
+                {inProgressCoursesList.length > 0 && (
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--color-ink)' }} />
+                )}
+                {inProgressCoursesList.length} Học phần
               </span>
             )
           }
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {!hasTranscript ? (
+            {!hasTranscript && inProgressCoursesList.length === 0 ? (
               <div style={{ padding: '36px 20px', textAlign: 'center', backgroundColor: 'var(--color-surface-alt)', borderRadius: '16px', border: '1px solid var(--color-hairline)' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '36px', color: 'var(--color-mid-gray)', marginBottom: '8px' }}>info</span>
+                <SvgIcon name="info" size={36} style={{ color: 'var(--color-mid-gray)', marginBottom: '8px' }} />
                 <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-ink)', margin: '0 0 4px' }}>Chưa có dữ liệu bảng điểm</h3>
                 <p style={{ fontSize: '13px', color: 'var(--color-mid-gray)', margin: '0', maxWidth: '440px', marginInline: 'auto' }}>
                   Hồ sơ hiện tại chưa có dữ liệu bảng điểm cá nhân.
                 </p>
               </div>
-            ) : failedCoursesList.length > 0 ? (
-              failedCoursesList.map((fc) => (
+            ) : inProgressCoursesList.length > 0 ? (
+              <div className="haui-dashboard-course-list">
+                {inProgressCoursesList.map((course) => (
+                  <div
+                    key={course.courseCode}
+                    className="haui-dashboard-course-row"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      borderRadius: '12px',
+                      backgroundColor: 'var(--color-surface-alt)',
+                      border: '1px solid var(--color-hairline)',
+                      fontSize: '13px',
+                      transition: 'all 150ms'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          padding: '2px 8px',
+                          borderRadius: '9999px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          fontFamily: 'var(--font-mono)',
+                          backgroundColor: 'var(--color-canvas)',
+                          color: 'var(--color-ink)'
+                        }}
+                      >
+                        {course.courseCode}
+                      </span>
+                      <span style={{ fontWeight: 500, color: 'var(--color-ink)' }}>
+                        {withoutParentheses(course.courseName || course.courseCode)}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                      <span style={{ fontSize: '11px', color: 'var(--color-mid-gray)' }}>
+                        {course.semesterCode || 'Kỳ hiện tại'}
+                      </span>
+                      <strong style={{ fontSize: '12px', color: 'var(--color-ink)' }}>{course.credits} TC</strong>
+                      <button
+                        type="button"
+                        className="haui-sidebar__profile-logout"
+                        title="Xem vị trí trên Cây môn học"
+                        onClick={() => navigate('/curriculum')}
+                      >
+                        <SvgIcon name="account_tree" size={16} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
                 <div
-                  key={fc.courseCode}
+                  className="haui-dashboard-credit-total"
                   style={{
+                    marginTop: '4px',
+                    padding: '10px 14px',
+                    borderRadius: '12px',
+                    backgroundColor: 'var(--color-canvas)',
+                    border: '1px solid var(--color-hairline)',
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                    padding: '16px',
-                    borderRadius: '16px',
-                    backgroundColor: 'var(--color-surface-alt)',
-                    border: '1px solid var(--color-hairline)'
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: 'var(--color-ink)'
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'gap 8px' }}>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        padding: '3px 10px',
-                        borderRadius: '9999px',
-                        backgroundColor: 'var(--color-canvas)',
-                        color: 'var(--color-ink)',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        fontFamily: 'var(--font-mono)'
-                      }}
-                    >
-                      {fc.courseCode}
-                    </span>
-                    <span style={{ fontSize: '12px', color: 'var(--color-mid-gray)', fontWeight: 600 }}>
-                      {fc.credits} Tín chỉ &bull; Điểm {fc.letterGrade || 'F'} · 0.0
-                    </span>
-                  </div>
-                  <strong style={{ fontSize: '15px', color: 'var(--color-ink)' }}>
-                    {withoutParentheses(fc.courseName || fc.courseCode)}
-                  </strong>
-                  <p style={{ margin: 0, fontSize: '13px', color: 'var(--color-mid-gray)', lineHeight: 1.5 }}>
-                    <strong>Cảnh báo tiên quyết:</strong> Học phần này đang bị điểm F và chặn các môn học tiếp theo. Cần đưa vào Kế hoạch học tập để học lại ngay.
-                  </p>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '4px' }}>
-                    <button
-                      type="button"
-                      className="haui-pill-btn-dark"
-                      style={{ fontSize: '13px', padding: '8px 16px' }}
-                      onClick={() => navigate('/planner')}
-                    >
-                      Đưa vào Kế hoạch học kỳ tới &rarr;
-                    </button>
-                  </div>
+                  <span>Tổng số tín chỉ đang học:</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <SvgIcon name="school" size={16} style={{ color: 'var(--color-ink)' }} />
+                    <span>{totalInProgressCredits} Tín chỉ &middot; Đang theo học</span>
+                  </span>
                 </div>
-              ))
+              </div>
             ) : (
               <div className="haui-dashboard-empty-success">
-                <span className="material-symbols-outlined" style={{ fontSize: '32px', marginBottom: '6px' }}>task_alt</span>
-                <div style={{ fontWeight: 600, fontSize: '14px' }}>Không có môn nợ học phần</div>
+                <SvgIcon name="school" size={32} style={{ marginBottom: '6px', color: 'var(--color-mid-gray)' }} />
+                <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--color-ink)' }}>Chưa có học phần đang học</div>
                 <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--color-mid-gray)' }}>
-                  Bạn đang hoàn thành tốt tất cả các môn đã học, không có môn nào bị điểm F cần học lại.
+                  Hiện tại chưa ghi nhận học phần nào đang theo học trong học kỳ này.
                 </p>
               </div>
             )}
@@ -1277,7 +1258,6 @@ export function DashboardPage({ mountedRouteSummary }) {
                       <span style={{ fontWeight: 500, color: 'var(--color-ink)' }}>{withoutParentheses(course.courseName || course.name)}</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                      <span style={{ fontSize: '11px', color: 'var(--color-mid-gray)' }}>{withoutParentheses(course.courseType || course.type || 'Kế hoạch')}</span>
                       <strong style={{ fontSize: '12px', color: 'var(--color-ink)' }}>{course.credits} TC</strong>
                     </div>
                   </div>
@@ -1302,20 +1282,22 @@ export function DashboardPage({ mountedRouteSummary }) {
               >
                 <span>Tổng số tín chỉ đề xuất kỳ tới:</span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--color-ink)' }}>check_circle</span>
-                  <span>{nextSemesterPlan.totalCredits} Tín chỉ · Hợp lệ BR-03: 10 - 24 TC</span>
+                  <SvgIcon name="check_circle" size={16} style={{ color: 'var(--color-ink)' }} />
+                  <span>
+                    {nextSemesterPlan.totalCredits} Tín chỉ &middot; {nextSemesterPlan.isAuxiliary ? 'Tối đa 12 TC' : '10 - 30 TC'}
+                  </span>
                 </span>
               </div>
             </div>
           ) : (
             <div style={{ padding: '36px 20px', textAlign: 'center', backgroundColor: 'var(--color-surface-alt)', borderRadius: '16px', border: '1px solid var(--color-hairline)' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '36px', color: 'var(--color-mid-gray)', marginBottom: '8px' }}>calendar_month</span>
+              <SvgIcon name="calendar_month" size={36} style={{ color: 'var(--color-mid-gray)', marginBottom: '8px' }} />
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-ink)', margin: '0 0 4px' }}>Chưa có lộ trình học kỳ kế tiếp</h3>
               <p style={{ fontSize: '13px', color: 'var(--color-mid-gray)', margin: '0 0 16px', maxWidth: '440px', marginInline: 'auto' }}>
                 Hệ thống chưa tìm thấy kế hoạch học tập cho học kỳ tới. Nhấn nút bên dưới để tạo phương án kế hoạch học tập tối ưu theo quy chế HaUI.
               </p>
               <button type="button" className="haui-pill-btn-dark" onClick={() => navigate('/planner')}>
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>calendar_add_on</span>
+                <SvgIcon name="calendar_add_on" size={16} />
                 <span>Lập kế hoạch kỳ tới ngay</span>
               </button>
             </div>

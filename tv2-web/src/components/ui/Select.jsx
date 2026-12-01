@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { SvgIcon } from './SvgIcon.jsx';
 
 /**
  * Shared UI V0 / HeroUI v3 — Select / Dropdown Component
@@ -18,12 +19,16 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
  * @param {React.ReactNode} [props.children] - Thẻ <option> nếu viết theo cú pháp JSX truyền thống
  */
 export function Select({
+  id,
   value,
   onChange,
   options = [],
   placeholder = 'Chọn một mục...',
   disabled = false,
+  invalid = false,
+  ariaDescribedBy,
   className = '',
+  triggerClassName = '',
   style = {},
   triggerStyle = {},
   children
@@ -111,18 +116,25 @@ export function Select({
     >
       {/* 1. Trigger Button */}
       <button
+        id={id}
         type="button"
         disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-invalid={invalid || undefined}
+        aria-describedby={ariaDescribedBy}
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className="haui-select-trigger"
+        className={`haui-select-trigger ${triggerClassName}`.trim()}
         style={{
           width: '100%',
           padding: '8px 40px 8px 16px',
           borderRadius: 'var(--heroui-radius-full, 9999px)',
-          backgroundColor: 'var(--field-background, var(--color-canvas, #f5f5f5))',
-          border: isOpen
-            ? '1px solid var(--heroui-focus, #0052cc)'
-            : '1px solid var(--color-hairline, #e5e5e5)',
+          backgroundColor: invalid ? '#fff5f5' : 'var(--field-background, var(--color-canvas, #f5f5f5))',
+          border: invalid
+            ? '1px solid var(--color-error, #ba1a1a)'
+            : isOpen
+              ? '1px solid var(--heroui-focus, #0052cc)'
+              : '1px solid var(--color-hairline, #e5e5e5)',
           color: selectedOption
             ? 'var(--color-ink, #0a0a0a)'
             : 'var(--color-mid-gray, #737373)',
@@ -153,20 +165,18 @@ export function Select({
         >
           {displayLabel}
         </span>
-        <span
-          className="material-symbols-outlined"
+        <SvgIcon
+          name="expand_more"
+          size={18}
           style={{
             position: 'absolute',
             right: '14px',
-            fontSize: '18px',
             color: 'var(--color-mid-gray, #737373)',
             transition: 'transform 200ms ease',
             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
             pointerEvents: 'none'
           }}
-        >
-          expand_more
-        </span>
+        />
       </button>
 
       {/* 2. Hidden native select for form data & SSR test assertions compatibility */}
@@ -245,16 +255,14 @@ export function Select({
               >
                 <span>{opt.label}</span>
                 {isSelected && (
-                  <span
-                    className="material-symbols-outlined"
+                  <SvgIcon
+                    name="check"
+                    size={16}
                     style={{
-                      fontSize: '16px',
                       color: 'var(--color-ink, #0a0a0a)',
                       marginLeft: '8px'
                     }}
-                  >
-                    check
-                  </span>
+                  />
                 )}
               </div>
             );

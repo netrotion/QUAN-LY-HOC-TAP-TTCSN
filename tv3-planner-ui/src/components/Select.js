@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { SvgIcon } from './SvgIcon.js';
 
 /**
  * HeroUI v3 Custom Select / Dropdown Component
@@ -148,22 +149,18 @@ export function Select({
         },
         displayLabel
       ),
-      React.createElement(
-        'span',
-        {
-          className: 'material-symbols-outlined',
-          style: {
-            position: 'absolute',
-            right: '14px',
-            fontSize: '18px',
-            color: 'var(--color-mid-gray, #737373)',
-            transition: 'transform 200ms ease',
-            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            pointerEvents: 'none'
-          }
-        },
-        'expand_more'
-      )
+      React.createElement(SvgIcon, {
+        name: 'expand_more',
+        size: 18,
+        style: {
+          position: 'absolute',
+          right: '14px',
+          color: 'var(--color-mid-gray, #737373)',
+          transition: 'transform 200ms ease',
+          transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+          pointerEvents: 'none'
+        }
+      })
     ),
 
     // 2. Hidden native select for form data & SSR test assertions compatibility
@@ -245,18 +242,14 @@ export function Select({
               },
               React.createElement('span', null, opt.label),
               isSelected
-                ? React.createElement(
-                    'span',
-                    {
-                      className: 'material-symbols-outlined',
-                      style: {
-                        fontSize: '16px',
-                        color: 'var(--color-ink, #0a0a0a)',
-                        marginLeft: '8px'
-                      }
-                    },
-                    'check'
-                  )
+                ? React.createElement(SvgIcon, {
+                    name: 'check',
+                    size: 16,
+                    style: {
+                      color: 'var(--color-ink, #0a0a0a)',
+                      marginLeft: '8px'
+                    }
+                  })
                 : null
             );
           })

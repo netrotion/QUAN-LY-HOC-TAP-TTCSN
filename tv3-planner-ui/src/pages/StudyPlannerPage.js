@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { plannerStore, PLAN_STATUSES } from '../services/plannerStore.js';
+import { plannerStore, PLAN_STATUSES, isAuxiliarySemester, sortHauiSemesters } from '../services/plannerStore.js';
 import { PlanHistoryModal } from '../components/PlanHistoryModal.js';
 import { CurriculumTreeModal } from '../components/CurriculumTreeModal.js';
 import { Select } from '../components/Select.js';
+import { SvgIcon } from '../components/SvgIcon.js';
 
 /**
  * Màn hình 5: Tùy chỉnh & Xác nhận Kế hoạch học tập (Study Planner) — TV3
@@ -18,6 +19,18 @@ import { Select } from '../components/Select.js';
  * @param {Object} props.api - Singleton API Client từ TV2
  * @param {Object} props.ui - Shared UI Library V0 từ TV2
  */
+function getPlanIdFromUrl() {
+  if (typeof window !== 'undefined' && window.location?.search) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('plan_id') || params.get('planId');
+    } catch {
+      // Bỏ qua lỗi parsing URL trên môi trường test Node.js
+    }
+  }
+  return null;
+}
+
 export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
   const {
     Button,
@@ -36,8 +49,14 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
   const isValidated = plan?.status === PLAN_STATUSES.VALIDATED;
   const activeEntry = storeState.history?.find((h) => h.status === PLAN_STATUSES.ACTIVE) || null;
 
-  // Trạng thái giao diện
-  const [loading, setLoading] = useState(false);
+  // Trạng thái giao diện: nếu chưa có dữ liệu live hoặc chưa có học kỳ thì hiển thị loading trong lúc tự nạp/sinh kế hoạch
+  const [loading, setLoading] = useState(() =>
+    Boolean(
+      api &&
+      typeof plannerStore.ensurePlanLoadedAsync === 'function' &&
+      (!plannerStore.isLive || !plannerStore.getPlan()?.semesters?.length)
+    )
+  );
   const [error, setError] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -75,26 +94,52 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
     return unsubscribe;
   }, []);
 
-  // Tự động tải danh sách kế hoạch từ máy chủ khi mount (Mở lại sau reload)
-  useEffect(() => {
-    let planIdFromUrl = null;
-    if (typeof window !== 'undefined' && window.location?.search) {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        planIdFromUrl = params.get('plan_id') || params.get('planId');
-      } catch {
-        // Bỏ qua lỗi parsing URL trên môi trường test Node.js
+  const loadPlannerOnEntry = useCallback(
+    async ({ isCancelled = () => false, blockWithLoading = false } = {}) => {
+      if (!api || typeof plannerStore.ensurePlanLoadedAsync !== 'function') return;
+      const planIdFromUrl = getPlanIdFromUrl();
+      if (blockWithLoading) {
+        setLoading(true);
       }
-    }
-    if (api && typeof plannerStore.fetchPlansAsync === 'function') {
-      plannerStore.fetchPlansAsync(api, planIdFromUrl).catch((err) => {
-        // Bỏ qua lỗi kết nối ban đầu, giữ nguyên fixture/fallback
-      });
-    }
+      setError(null);
+      try {
+        const res = await plannerStore.ensurePlanLoadedAsync(api, planIdFromUrl);
+        if (isCancelled()) return;
+        if (res && !res.success && (!plannerStore.getPlan()?.semesters || plannerStore.getPlan().semesters.length === 0)) {
+          setError(res.error || new Error(res.message || 'Không thể tải hoặc tạo kế hoạch học tập'));
+        }
+      } catch (err) {
+        if (isCancelled()) return;
+        if (!plannerStore.getPlan()?.semesters || plannerStore.getPlan().semesters.length === 0) {
+          setError(err);
+        }
+      } finally {
+        if (!isCancelled() && blockWithLoading) {
+          setLoading(false);
+        }
+      }
+    },
+    [api]
+  );
+
+  // Tự động tải danh sách kế hoạch từ máy chủ khi mount; nếu chưa có kế hoạch nào thì tự sinh phương án ngay
+  useEffect(() => {
+    let cancelled = false;
+    const planIdFromUrl = getPlanIdFromUrl();
+    const shouldBlock = Boolean(
+      api &&
+      typeof plannerStore.ensurePlanLoadedAsync === 'function' &&
+      (!plannerStore.isLive || !plannerStore.getPlan()?.semesters?.length || planIdFromUrl)
+    );
+    loadPlannerOnEntry({
+      isCancelled: () => cancelled,
+      blockWithLoading: shouldBlock
+    });
 
     // Đồng bộ CPA & Tín chỉ tích lũy từ Tổng quan học tập
     if (api && api.academic && typeof api.academic.getStatus === 'function') {
       api.academic.getStatus().then((status) => {
+        if (cancelled) return;
         if (status) {
           if (status.accumulatedCredits !== undefined && status.accumulatedCredits !== null) {
             plannerStore.plan.totalEarnedCredits = status.accumulatedCredits;
@@ -110,7 +155,11 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
         }
       }).catch(() => {});
     }
-  }, [api]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [api, loadPlannerOnEntry]);
 
   // Lắng nghe custom event từ Chat / What-if nếu có
   useEffect(() => {
@@ -144,8 +193,8 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
         }
         plannerStore.notify();
       }
-      if (api && typeof plannerStore.fetchPlansAsync === 'function') {
-        plannerStore.fetchPlansAsync(api).catch(() => {});
+      if (api && typeof plannerStore.ensurePlanLoadedAsync === 'function') {
+        plannerStore.ensurePlanLoadedAsync(api).catch(() => {});
       }
     };
 
@@ -155,11 +204,18 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
     }
   }, [api, showToast]);
 
+  // Danh sách học kỳ sắp xếp chuẩn HaUI (Kỳ 1 -> Kỳ xuân -> Kỳ 2 -> Kỳ hè)
+  const orderedSemesters = useMemo(() => sortHauiSemesters(plan?.semesters || []), [plan]);
+  const auxiliarySemesterCount = useMemo(
+    () => orderedSemesters.filter((sem) => isAuxiliarySemester(sem.semesterCode)).length,
+    [orderedSemesters]
+  );
+  const mainSemesterCount = orderedSemesters.length - auxiliarySemesterCount;
+
   // Tổng số tín chỉ còn lại trong toàn bộ kế hoạch
   const totalPlannedCredits = useMemo(() => {
-    if (!plan || !plan.semesters) return 0;
-    return plan.semesters.reduce((sum, sem) => sum + (Number(sem.totalCredits) || 0), 0);
-  }, [plan]);
+    return orderedSemesters.reduce((sum, sem) => sum + (Number(sem.totalCredits) || 0), 0);
+  }, [orderedSemesters]);
 
   // Hành động: Tạo phương án trực tiếp không cần Chat (POST /planner/generate)
   const handleGeneratePlan = useCallback(async () => {
@@ -174,6 +230,9 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
         if (res.success) {
           showToast(res.message || 'Đã tạo phương án học tập đề xuất!');
         } else {
+          if (!plannerStore.getPlan()?.semesters?.length) {
+            setError(res.error || new Error(res.message || 'Không thể sinh phương án học tập'));
+          }
           showToast(`${res.message}`);
         }
       } else {
@@ -188,7 +247,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
     }
   }, [api, showToast]);
 
-  const handleFetchPlan = handleGeneratePlan;
+  const handleFetchPlan = useCallback(() => loadPlannerOnEntry({ blockWithLoading: true }), [loadPlannerOnEntry]);
 
   // Hành động: Kiểm tra điều kiện (Thẩm định quy chế): DRAFT → VALIDATED
   // Sử dụng API thật POST /planner/validate; xử lý 503 TOOL_NOT_READY an toàn
@@ -388,7 +447,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
           className: 'haui-breadcrumb__home',
           onClick: () => onNavigate?.('/')
         },
-        React.createElement('span', { className: 'material-symbols-outlined haui-breadcrumb__icon', 'aria-hidden': 'true' }, 'home'),
+        React.createElement(SvgIcon, { name: 'home', className: 'haui-breadcrumb__icon' }),
         'Trang chủ'
       ),
       React.createElement('span', { className: 'haui-breadcrumb__separator', 'aria-hidden': 'true' }, '/'),
@@ -425,19 +484,6 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
             },
             'Kế hoạch học tập cá nhân'
           )
-        ),
-        React.createElement(
-          'p',
-          {
-            style: {
-              color: 'var(--color-mid-gray, #737373)',
-              marginTop: '6px',
-              fontSize: '13px',
-              lineHeight: 1.5,
-              margin: '6px 0 0'
-            }
-          },
-          'Xây dựng lộ trình đăng ký môn học cho các học kỳ tiếp theo. Hệ thống kiểm tra số tín chỉ tối đa/tối thiểu (10–24 TC) và điều kiện tiên quyết theo quy chế đào tạo tín chỉ Đại học Công nghiệp Hà Nội (HaUI).'
         )
       )
     )
@@ -626,7 +672,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
       { className: 'haui-page-container' },
       headerSection,
       Loading
-        ? React.createElement(Loading, { variant: 'spinner', size: 'lg', label: 'Đang tải kế hoạch học tập đa kỳ...' })
+        ? React.createElement(Loading, { variant: 'spinner', size: 'lg', label: 'Đang tải và khởi tạo kế hoạch học tập...' })
         : React.createElement('div', null, 'Đang tải...')
     );
   }
@@ -647,24 +693,16 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
     );
   }
 
-  const sessionStudent = api?.getConfig?.()?.sessionStudent;
-  const isStudentEmpty = Boolean(
-    sessionStudent &&
-    (sessionStudent.hasTranscript === false || sessionStudent.id === 'empty' || sessionStudent.studentId === 'std-2026-empty')
-  );
-
-  if (isStudentEmpty || !plan || !plan.semesters || plan.semesters.length === 0) {
+  if (!plan || !plan.semesters || plan.semesters.length === 0) {
     return React.createElement(
       'div',
       { className: 'haui-page-container' },
       headerSection,
       EmptyState
         ? React.createElement(EmptyState, {
-            title: isStudentEmpty ? 'Chưa có dữ liệu bảng điểm & Kế hoạch' : 'Chưa có kế hoạch học tập nào',
-            description: isStudentEmpty
-              ? 'Hồ sơ của bạn chưa có dữ liệu bảng điểm. Vui lòng nạp bảng điểm từ sv.haui.edu.vn hoặc bấm nút bên dưới để tạo phương án học tập đề xuất.'
-              : 'Bạn chưa tạo lộ trình học tập hoặc chưa có môn học trong kế hoạch. Nhấn nút bên dưới để tạo phương án học tập đề xuất.',
-            actionLabel: 'Tạo phương án đề xuất',
+            title: 'Không thể tạo lộ trình học tập tự động',
+            description: 'Hệ thống chưa thể xếp học phần tự động cho hồ sơ hiện tại. Bạn có thể thử tạo lại phương án đề xuất.',
+            actionLabel: 'Thử tạo lại phương án',
             onAction: handleGeneratePlan
           })
         : React.createElement('div', null, 'Chưa có kế hoạch nào.')
@@ -704,7 +742,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
         'div',
         { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         React.createElement('span', { style: { fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: 'var(--color-mid-gray, #737373)', letterSpacing: '0.04em' } }, 'TỔNG TC CẦN TÍCH LŨY'),
-        React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px', color: 'var(--color-mid-gray, #737373)' } }, 'assignment_turned_in')
+        React.createElement(SvgIcon, { name: 'assignment_turned_in', size: 18, style: { color: 'var(--color-mid-gray, #737373)' } })
       ),
       React.createElement(
         'div',
@@ -749,19 +787,27 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
         'div',
         { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         React.createElement('span', { style: { fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: 'var(--color-mid-gray, #737373)', letterSpacing: '0.04em' } }, 'PHÂN BỔ LỘ TRÌNH'),
-        React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px', color: 'var(--color-mid-gray, #737373)' } }, 'calendar_view_week')
+        React.createElement(SvgIcon, { name: 'calendar_view_week', size: 18, style: { color: 'var(--color-mid-gray, #737373)' } })
       ),
       React.createElement(
         'div',
         { style: { margin: '14px 0 10px', display: 'flex', alignItems: 'baseline', gap: '6px' } },
-        React.createElement('span', { style: { fontSize: '30px', fontWeight: 700, color: 'var(--color-ink, #0a0a0a)', lineHeight: 1 } }, plan.semesters.length),
-        React.createElement('span', { style: { fontSize: '14px', color: 'var(--color-mid-gray, #737373)' } }, 'học kỳ chính + 1 kỳ hè')
+        React.createElement('span', { style: { fontSize: '30px', fontWeight: 700, color: 'var(--color-ink, #0a0a0a)', lineHeight: 1 } }, orderedSemesters.length),
+        React.createElement('span', { style: { fontSize: '14px', color: 'var(--color-mid-gray, #737373)' } }, `${mainSemesterCount} kỳ chính + ${auxiliarySemesterCount} kỳ phụ`)
       ),
       React.createElement(
         'div',
         { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--color-ink, #0a0a0a)', fontWeight: 500 } },
         React.createElement('span', { style: { width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: 'var(--color-ink, #0a0a0a)' } }),
-        React.createElement('span', null, 'Đúng tiến độ chuẩn 4 năm')
+        React.createElement(
+          'span',
+          null,
+          orderedSemesters.length === 4 && auxiliarySemesterCount === 2
+            ? 'Kỳ 1 → Kỳ xuân → Kỳ 2 → Kỳ hè'
+            : orderedSemesters.length > 0
+              ? orderedSemesters.map((s) => s.semesterName || s.semesterCode).join(' → ')
+              : 'Kỳ phụ tiếp theo → Kỳ chính tiếp theo'
+        )
       )
     ),
 
@@ -785,7 +831,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
         'div',
         { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         React.createElement('span', { style: { fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: 'var(--color-mid-gray, #737373)', letterSpacing: '0.04em' } }, 'MÔ PHỎNG GPA TỐT NGHIỆP'),
-        React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px', color: 'var(--color-mid-gray, #737373)' } }, 'trending_up')
+        React.createElement(SvgIcon, { name: 'trending_up', size: 18, style: { color: 'var(--color-mid-gray, #737373)' } })
       ),
       React.createElement(
         'div',
@@ -848,7 +894,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
         'div',
         { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         React.createElement('span', { style: { fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: 'var(--color-mid-gray, #737373)', letterSpacing: '0.04em' } }, 'KIỂM TRA QUY CHẾ HAUI'),
-        React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px', color: validationResult?.valid === false ? 'var(--color-ember, #e7000b)' : 'var(--color-mid-gray, #737373)' } }, 'notification_important')
+        React.createElement(SvgIcon, { name: 'notification_important', size: 18, style: { color: validationResult?.valid === false ? 'var(--color-ember, #e7000b)' : 'var(--color-mid-gray, #737373)' } })
       ),
       React.createElement(
         'div',
@@ -866,7 +912,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
       React.createElement(
         'div',
         { style: { fontSize: '11px', color: 'var(--color-mid-gray, #737373)' } },
-        'Đáp ứng giới hạn 10–24 tín chỉ'
+        'Đáp ứng giới hạn 10–30 tín chỉ'
       )
     )
   );
@@ -904,8 +950,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
   // ==========================================
   // 4. DANH SÁCH CÁC HỌC KỲ TRONG KẾ HOẠCH
   // ==========================================
-  const semestersList = plan.semesters.map((semester, index) => {
-    const isSummer = semester.semesterCode.includes('SUMMER');
+  const semestersList = orderedSemesters.map((semester, index) => {
     const courses = semester.courses || [];
 
     const columns = [
@@ -1022,13 +1067,19 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
       }
     ];
 
+    const baseTitle = semester.semesterName || semester.semesterCode;
+    const cardTitle =
+      index === 0 && !String(baseTitle).toLowerCase().includes('tiếp theo')
+        ? `${baseTitle} (Học kỳ tiếp theo)`
+        : baseTitle;
+
     return Card
       ? React.createElement(
           Card,
           {
             key: semester.semesterCode,
             className: 'haui-planner-semester-card',
-            title: index === 0 ? 'Học kỳ tiếp theo' : semester.semesterName,
+            title: cardTitle,
             variant: 'default',
             style: { marginBottom: '20px' },
             headerAction: Button
@@ -1173,7 +1224,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
   // ==========================================
   // MODAL CHUYỂN MÔN GIỮA CÁC KỲ (MOVE COURSE MODAL)
   // ==========================================
-  const targetSemestersList = (plan?.semesters || []).filter(
+  const targetSemestersList = orderedSemesters.filter(
     (s) => s.semesterCode !== moveCourseTarget?.fromSemesterCode
   );
 
@@ -1249,7 +1300,7 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
                   )
                 ),
                 isSelected
-                  ? React.createElement('span', { className: 'material-symbols-outlined', style: { color: 'var(--color-ink)', fontSize: '18px' }, 'aria-hidden': true }, 'check')
+                  ? React.createElement(SvgIcon, { name: 'check', size: 18, style: { color: 'var(--color-ink)' } })
                   : null
               );
             })
@@ -1331,10 +1382,11 @@ export function StudyPlannerPage({ api, ui, onNavigate } = {}) {
                   minWidth: '220px'
                 }
               },
-              React.createElement('option', { value: '2025_1' }, 'Học kỳ 1 (2024-2025) - 2025_1'),
-              React.createElement('option', { value: '2025_2' }, 'Học kỳ 2 (2024-2025) - 2025_2'),
-              React.createElement('option', { value: '2025_SUMMER' }, 'Học kỳ hè (2024-2025) - 2025_SUMMER'),
-              React.createElement('option', { value: '2026_1' }, 'Học kỳ 1 (2025-2026) - 2026_1')
+              React.createElement('option', { value: '2025_1' }, 'Học kỳ 1 (2025-2026) - 2025_1'),
+              React.createElement('option', { value: '2025_SPRING' }, 'Học kỳ xuân (2025-2026) - 2025_SPRING'),
+              React.createElement('option', { value: '2025_2' }, 'Học kỳ 2 (2025-2026) - 2025_2'),
+              React.createElement('option', { value: '2025_SUMMER' }, 'Học kỳ hè (2025-2026) - 2025_SUMMER'),
+              React.createElement('option', { value: '2026_1' }, 'Học kỳ 1 (2026-2027) - 2026_1')
             ),
             Button
               ? React.createElement(

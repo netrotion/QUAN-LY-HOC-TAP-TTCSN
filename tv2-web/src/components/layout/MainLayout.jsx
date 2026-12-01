@@ -5,6 +5,7 @@ import { Topbar } from './Topbar.jsx';
 import { Link } from './animatedNavigation.jsx';
 import { api } from '../../services/apiClient.js';
 import { syncLiveSession } from '../../services/academicStore.js';
+import { SvgIcon } from '../ui/SvgIcon.jsx';
 
 /**
  * Error Boundary bảo vệ ứng dụng không bị trắng trang khi bất kỳ component con nào gặp sự cố
@@ -32,7 +33,7 @@ class PageErrorBoundary extends Component {
       return (
         <div style={{ padding: '40px 24px', maxWidth: '600px', margin: '40px auto', textAlign: 'center', backgroundColor: '#fff', borderRadius: '16px', border: '1px solid #fee2e2', boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
           <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#fee2e2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '24px' }}>
-            <span className="material-symbols-outlined" aria-hidden="true">warning</span>
+            <SvgIcon name="warning" size={24} />
           </div>
           <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#111827', margin: '0 0 8px' }}>
             Có sự cố khi hiển thị nội dung trang này

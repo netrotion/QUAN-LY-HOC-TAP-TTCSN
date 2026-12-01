@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { SvgIcon } from './SvgIcon.jsx';
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const MONTHS = [
@@ -191,18 +192,16 @@ export function DatePicker({
             fontSize: '13px'
           }}
         />
-        <span
-          className="material-symbols-outlined"
+        <SvgIcon
+          name="calendar_today"
+          size={18}
           style={{
             position: 'absolute',
             right: '14px',
-            fontSize: '18px',
             color: 'var(--color-mid-gray, #737373)',
             pointerEvents: 'none'
           }}
-        >
-          calendar_today
-        </span>
+        />
       </div>
 
       {isOpen && (
@@ -249,7 +248,7 @@ export function DatePicker({
                 transition: 'all 150ms'
               }}
             >
-              ‹
+              <SvgIcon name="chevron_left" size={15} />
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <select
@@ -309,7 +308,7 @@ export function DatePicker({
                 transition: 'all 150ms'
               }}
             >
-              ›
+              <SvgIcon name="chevron_right" size={15} />
             </button>
           </div>
 

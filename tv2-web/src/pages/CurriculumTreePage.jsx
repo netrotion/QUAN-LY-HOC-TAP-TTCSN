@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import { useAnimatedNavigate } from '../components/layout/animatedNavigation.jsx';
 import { api } from '../services/apiClient.js';
-import { Table, Modal, Loading, Error as ErrorBox, Select } from '../components/ui/index.js';
+import { Table, Modal, Loading, Error as ErrorBox, Select, SvgIcon } from '../components/ui/index.js';
 import { subscribeAcademicStore } from '../services/academicStore.js';
 import { getCourseDisplayMeta } from '../services/curriculumTreeHelper.js';
 
@@ -454,7 +454,7 @@ export function CurriculumTreePage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <nav className="haui-breadcrumb" aria-label="Đường dẫn trang">
           <button type="button" className="haui-breadcrumb__home" onClick={() => navigate('/')}>
-            <span className="material-symbols-outlined haui-breadcrumb__icon" aria-hidden="true">home</span>
+            <SvgIcon name="home" className="haui-breadcrumb__icon" aria-hidden="true" />
             Trang chủ
           </button>
           <span className="haui-breadcrumb__separator" aria-hidden="true">/</span>
@@ -491,7 +491,7 @@ export function CurriculumTreePage() {
                   }}
                   onClick={() => setViewMode('flowchart')}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>account_tree</span>
+                  <SvgIcon name="account_tree" size={16} />
                   <span>Sơ đồ luồng</span>
                 </button>
                 <button
@@ -513,7 +513,7 @@ export function CurriculumTreePage() {
                   }}
                   onClick={() => setViewMode('table')}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>view_list</span>
+                  <SvgIcon name="view_list" size={16} />
                   <span>Dạng bảng</span>
                 </button>
               </div>
@@ -526,7 +526,7 @@ export function CurriculumTreePage() {
               title="Làm mới trạng thái sơ đồ từ máy chủ"
               style={{ padding: '8px' }}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>refresh</span>
+              <SvgIcon name="refresh" size={18} />
             </button>
 
             {treeData?.transcriptStatus !== 'NONE' && (
@@ -535,7 +535,7 @@ export function CurriculumTreePage() {
                 className="haui-pill-btn-dark"
                 onClick={() => window.print()}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>download</span>
+                <SvgIcon name="download" size={16} />
                 <span>Xuất lộ trình PDF</span>
               </button>
             )}
@@ -575,7 +575,7 @@ export function CurriculumTreePage() {
               color: 'var(--color-ink)'
             }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '32px' }}>account_tree</span>
+            <SvgIcon name="account_tree" size={32} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -593,7 +593,7 @@ export function CurriculumTreePage() {
               className="haui-pill-btn-canvas"
               onClick={() => navigate('/profile')}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>person</span>
+              <SvgIcon name="person" size={18} />
               <span>Cập nhật hồ sơ sinh viên</span>
             </button>
           </div>
@@ -607,7 +607,7 @@ export function CurriculumTreePage() {
         {/* Thẻ 1: Đã hoàn thành */}
         <div style={{ backgroundColor: 'var(--color-paper)', padding: '16px 20px', borderRadius: '24px', border: '1px solid var(--color-hairline)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>check_circle</span>
+            <SvgIcon name="check_circle" size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-mid-gray)', fontWeight: 600 }}>ĐÃ HOÀN THÀNH</p>
@@ -621,7 +621,7 @@ export function CurriculumTreePage() {
         {/* Thẻ 2: Đang theo học */}
         <div style={{ backgroundColor: 'var(--color-paper)', padding: '16px 20px', borderRadius: '24px', border: '1px solid var(--color-hairline)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>menu_book</span>
+            <SvgIcon name="menu_book" size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-mid-gray)', fontWeight: 600 }}>ĐANG THEO HỌC</p>
@@ -633,7 +633,7 @@ export function CurriculumTreePage() {
         {/* Thẻ 3: Đủ điều kiện đăng ký */}
         <div style={{ backgroundColor: 'var(--color-paper)', padding: '16px 20px', borderRadius: '24px', border: '1px solid var(--color-hairline)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>how_to_reg</span>
+            <SvgIcon name="how_to_reg" size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-mid-gray)', fontWeight: 600 }}>ĐỦ ĐIỀU KIỆN ĐĂNG KÝ</p>
@@ -645,7 +645,7 @@ export function CurriculumTreePage() {
         {/* Thẻ 4: Chưa đủ điều kiện (Khóa) */}
         <div style={{ backgroundColor: 'var(--color-paper)', padding: '16px 20px', borderRadius: '24px', border: '1px solid var(--color-hairline)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', color: 'var(--color-mid-gray)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>lock</span>
+            <SvgIcon name="lock" size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -735,9 +735,7 @@ export function CurriculumTreePage() {
 
           {/* Quick search input */}
           <div style={{ position: 'relative', width: '320px' }}>
-            <span className="material-symbols-outlined" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '18px', color: 'var(--color-mid-gray)' }}>
-              search
-            </span>
+<SvgIcon name="search" size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-mid-gray)', pointerEvents: 'none' }} />
             <input
               type="text"
               className="haui-input"
@@ -782,7 +780,7 @@ export function CurriculumTreePage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', paddingBottom: '12px', borderBottom: '1px solid var(--color-hairline)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: 'var(--color-ink)', color: 'var(--color-paper)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>device_hub</span>
+                  <SvgIcon name="device_hub" size={20} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-ink)' }}>
@@ -1004,14 +1002,10 @@ export function CurriculumTreePage() {
                               {/* Card Bottom: Status & Indicator */}
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px solid var(--color-hairline)', marginTop: '2px', fontSize: '11px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: meta.statusType === 'passed' ? 'var(--color-ink)' : meta.statusType === 'studying' ? 'var(--color-ink)' : 'var(--color-mid-gray)', fontWeight: 500 }}>
-                                  <span className={`material-symbols-outlined ${meta.statusType === 'studying' ? 'haui-spin' : ''}`} style={{ fontSize: '14px' }}>
-                                    {meta.icon}
-                                  </span>
+<SvgIcon name={meta.icon} size={14} className={meta.statusType === 'studying' ? 'haui-spin' : ''} />
                                   <span>{meta.statusText}</span>
                                 </div>
-                                <span className="material-symbols-outlined" style={{ fontSize: '14px', color: 'var(--color-mid-gray)' }}>
-                                  {isSelected ? 'check' : meta.statusType === 'eligible' ? 'add_circle' : 'arrow_forward'}
-                                </span>
+<SvgIcon name={isSelected ? 'check' : meta.statusType === 'eligible' ? 'add_circle' : 'arrow_forward'} size={14} style={{ color: 'var(--color-mid-gray)' }} />
                               </div>
                             </div>
                           );
@@ -1156,9 +1150,7 @@ export function CurriculumTreePage() {
                             title={`Xem chi tiết môn ${preCode}`}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                              <span className="material-symbols-outlined" style={{ fontSize: '16px', color: preMeta.statusType === 'passed' ? '#16a34a' : 'var(--color-mid-gray)' }}>
-                                {preMeta.icon}
-                              </span>
+<SvgIcon name={preMeta.icon} size={16} style={{ color: preMeta.statusType === 'passed' ? '#16a34a' : 'var(--color-mid-gray)' }} />
                               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                                 <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                   {preCode} - {preCourse?.courseName || preCode}
@@ -1207,7 +1199,7 @@ export function CurriculumTreePage() {
                             title={`Xem chi tiết môn ${unCode}`}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                              <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--color-mid-gray)' }}>lock_open</span>
+                              <SvgIcon name="lock_open" size={16} style={{ color: 'var(--color-mid-gray)' }} />
                               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                                 <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                   {unCode} - {unCourse?.courseName || unCode}
@@ -1215,7 +1207,7 @@ export function CurriculumTreePage() {
                                 <span style={{ fontSize: '11px', color: 'var(--color-mid-gray)' }}>Học phần sau</span>
                               </div>
                             </div>
-                            <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--color-mid-gray)' }}>arrow_forward</span>
+                            <SvgIcon name="arrow_forward" size={16} style={{ color: 'var(--color-mid-gray)' }} />
                           </div>
                         );
                       })
@@ -1231,7 +1223,7 @@ export function CurriculumTreePage() {
                     onClick={() => handleAddCourseToPlanner(selectedCourse.courseCode)}
                     style={{ justifyContent: 'center', padding: '10px 16px' }}
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add_task</span>
+                    <SvgIcon name="add_task" size={18} />
                     <span>Thêm vào Kế hoạch học tập</span>
                   </button>
 
@@ -1242,7 +1234,7 @@ export function CurriculumTreePage() {
                       onClick={() => handleCheckCourseEligibility(selectedCourse.courseCode)}
                       style={{ justifyContent: 'center', fontSize: '12px', padding: '8px' }}
                     >
-                      <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>verified_user</span>
+                      <SvgIcon name="verified_user" size={16} />
                       <span>Thẩm định Tiên quyết</span>
                     </button>
                     <button
@@ -1251,7 +1243,7 @@ export function CurriculumTreePage() {
                       onClick={() => navigate('/chat')}
                       style={{ justifyContent: 'center', fontSize: '12px', padding: '8px' }}
                     >
-                      <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>support_agent</span>
+                      <SvgIcon name="support_agent" size={16} />
                       <span>Tư vấn AI Advisor</span>
                     </button>
                   </div>

@@ -38,7 +38,7 @@ export const HAUI_BUSINESS_RULES = Object.freeze([
   { code: 'BR-01', title: 'Môn tiên quyết (Prerequisite)', rule: 'Chỉ được đăng ký môn B khi đã học và đạt môn tiên quyết A (Điểm 10 >= 4.0 hoặc điểm chữ khác F).', tag: UNVERIFIED_RULE_TAG },
   { code: 'BR-02', title: 'Môn học trước (Prior)', rule: 'Được đăng ký môn B nếu môn học trước A đã dự thi không bị cấm thi (kể cả điểm F).', tag: UNVERIFIED_RULE_TAG },
   { code: 'BR-03', title: 'Giới hạn tín chỉ tối thiểu', rule: 'Trong học kỳ chính phải đăng ký tối thiểu 10 tín chỉ (ngoại trừ học kỳ cuối).', tag: UNVERIFIED_RULE_TAG },
-  { code: 'BR-04', title: 'Giới hạn tín chỉ tối đa', rule: 'Đăng ký tối đa 24 tín chỉ trong học kỳ chính; học kỳ phụ (kỳ hè) tối đa 12 tín chỉ.', tag: UNVERIFIED_RULE_TAG },
+  { code: 'BR-04', title: 'Giới hạn tín chỉ tối đa', rule: 'Đăng ký tối đa 30 tín chỉ trong học kỳ chính; học kỳ phụ (kỳ xuân/kỳ hè) tối đa 12 tín chỉ.', tag: UNVERIFIED_RULE_TAG },
   { code: 'BR-05', title: 'Thang điểm 4 & Quy đổi', rule: 'A (4.0), B+ (3.5), B (3.0), C+ (2.5), C (2.0), D+ (1.5), D (1.0), F (0.0 - Trượt).', tag: UNVERIFIED_RULE_TAG },
   { code: 'BR-06', title: 'Học cải thiện điểm', rule: 'Chỉ được học cải thiện các môn đạt điểm D, D+, C. Điểm mới cao hơn sẽ thay thế điểm cũ khi tính CPA.', tag: UNVERIFIED_RULE_TAG },
   { code: 'BR-07', title: 'Cảnh báo học tập', rule: 'CPA < 1.20 (Năm 1), < 1.40 (Năm 2), < 1.60 (Năm 3) hoặc nợ quá 24 TC. Buộc thôi học nếu cảnh báo 2 lần liên tiếp.', tag: UNVERIFIED_RULE_TAG },
@@ -54,7 +54,7 @@ export const OPTIMIZER_WEIGHTS = Object.freeze([
   { criterion: 'Môn nợ là tiên quyết của nhiều môn sau', weight: '40%', purpose: 'Khơi thông mạch học tập, tránh nợ dây chuyền làm chậm tốt nghiệp.' },
   { criterion: 'Môn bắt buộc theo tiến độ chuẩn CTĐT', weight: '25%', purpose: 'Đảm bảo đúng khung chương trình đào tạo của trường.' },
   { criterion: 'Môn học cải thiện có ROI tăng CPA cao nhất', weight: '20%', purpose: 'Giúp nâng hạng bằng hoặc gỡ án cảnh báo nhanh nhất.' },
-  { criterion: 'Cân bằng tải tín chỉ và độ khó môn học (10-24 TC)', weight: '15%', purpose: 'Tránh quá tải gây trượt môn hàng loạt trong kỳ.' }
+  { criterion: 'Cân bằng tải tín chỉ và độ khó môn học (10-30 TC)', weight: '15%', purpose: 'Tránh quá tải gây trượt môn hàng loạt trong kỳ.' }
 ]);
 
 /**
@@ -502,7 +502,7 @@ export const MOCK_STUDY_PLAN = Object.freeze({
     {
       semesterCode: '2026_1',
       semesterName: 'Học kỳ 1 – Năm học 2026-2027',
-      workloadAssessment: 'Cân bằng (18 / 24 tín chỉ tối đa)',
+      workloadAssessment: 'Cân bằng (18 / 30 tín chỉ tối đa)',
       courses: [
         {
           courseCode: 'MATH1002',
@@ -550,7 +550,7 @@ export const MOCK_STUDY_PLAN = Object.freeze({
           credits: 2,
           courseType: 'Bắt buộc chung',
           targetGrade: 'B (3.0)',
-          rationale: 'Đạt chuẩn 18 tín chỉ cân bằng trong học kỳ chính (10 - 24 TC)'
+          rationale: 'Đạt chuẩn 18 tín chỉ cân bằng trong học kỳ chính (10 - 30 TC)'
         }
       ],
       totalCredits: 18,
@@ -562,7 +562,7 @@ export const MOCK_STUDY_PLAN = Object.freeze({
   aiRiskAdvice:
     'Nếu không học lại môn Toán rời rạc (MATH1002) trong kỳ này, bạn sẽ bị hoãn ít nhất 3 môn chuyên ngành ở kỳ tiếp theo (Cấu trúc dữ liệu & GT, Phân tích thiết kế thuật toán, Trí tuệ nhân tạo).',
   warnings: [
-    'Tổng số tín chỉ đề xuất: 18/24 TC -> Hợp lệ theo quy chế HaUI (Tối thiểu 10 TC, tối đa 24 TC - DEMO_UNVERIFIED)'
+    'Tổng số tín chỉ đề xuất: 18/30 TC -> Hợp lệ theo quy chế HaUI (Tối thiểu 10 TC, tối đa 30 TC - DEMO_UNVERIFIED)'
   ],
   planVersion: 1,
   dataRevision: 'rev-1001',
@@ -578,7 +578,7 @@ export const MOCK_STUDY_PLAN = Object.freeze({
 export function createMockValidatePlanResponse(payload = {}) {
   const totalCredits = Number(payload?.totalCredits ?? 3);
 
-  if (totalCredits >= 10 && totalCredits <= 24) {
+  if (totalCredits >= 10 && totalCredits <= 30) {
     return {
       valid: true,
       status: 'VALIDATED',
@@ -586,8 +586,8 @@ export function createMockValidatePlanResponse(payload = {}) {
       violations: [],
       warnings:
         totalCredits >= 20
-          ? ['Cảnh báo tải học tập cao (20-24 TC): Cần chú ý phân bổ thời gian nếu có 2 môn đồ án lớn trong cùng học kỳ.']
-          : ['Tổng số tín chỉ nằm trong ngưỡng cân bằng (10 - 24 TC theo quy chế HaUI - DEMO_UNVERIFIED).'],
+          ? ['Cảnh báo tải học tập cao (20-30 TC): Cần chú ý phân bổ thời gian nếu có 2 môn đồ án lớn trong cùng học kỳ.']
+          : ['Tổng số tín chỉ nằm trong ngưỡng cân bằng (10 - 30 TC theo quy chế HaUI - DEMO_UNVERIFIED).'],
       planVersion: 1,
       dataRevision: 'rev-1001',
       fixtureLabel: FIXTURE_TAG,
@@ -603,12 +603,12 @@ export function createMockValidatePlanResponse(payload = {}) {
     violations: [
       isUnderload
         ? `Vi phạm quy chế HaUI (BR-03): Tổng số tín chỉ đăng ký (${totalCredits} TC) nhỏ hơn sàn tối thiểu 10 TC trong học kỳ chính (DEMO_UNVERIFIED).`
-        : `Vi phạm quy chế HaUI (BR-04): Tổng số tín chỉ đăng ký (${totalCredits} TC) vượt trần tối đa 24 TC trong học kỳ chính (DEMO_UNVERIFIED).`
+        : `Vi phạm quy chế HaUI (BR-04): Tổng số tín chỉ đăng ký (${totalCredits} TC) vượt trần tối đa 30 TC trong học kỳ chính (DEMO_UNVERIFIED).`
     ],
     warnings: [
       isUnderload
         ? `Gợi ý: Cần bổ sung thêm ít nhất ${10 - totalCredits} tín chỉ để được phép Lưu Kế hoạch học tập mục tiêu.`
-        : `Gợi ý: Cần rút bớt ít nhất ${totalCredits - 24} tín chỉ hoặc chuyển sang học kỳ hè (tối đa 12 TC).`
+        : `Gợi ý: Cần rút bớt ít nhất ${totalCredits - 30} tín chỉ hoặc chuyển sang học kỳ phụ (tối đa 12 TC).`
     ],
     planVersion: 1,
     dataRevision: 'rev-1001',

@@ -166,7 +166,7 @@ export function Tv3FallbackPage({ routeSpec, api, ui, contractStatus }) {
         {routeSpec.key === 'planner' && (
           <div style={{ marginBottom: 'var(--space-4)' }}>
             <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '8px' }}>
-              MÀN HÌNH 5 UI FLOW &amp; PHỤ LỤC 13.2 — TRÌNH THẨM ĐỊNH QUY CHẾ TỨC THỜI (10 – 24 TÍN CHỈ / BR-03 &amp; BR-04):
+              MÀN HÌNH 5 UI FLOW &amp; PHỤ LỤC 13.2 — TRÌNH THẨM ĐỊNH QUY CHẾ TỨC THỜI (10 – 30 TÍN CHỈ / BR-03 &amp; BR-04):
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center', marginBottom: '12px' }}>
               <Button
@@ -177,7 +177,7 @@ export function Tv3FallbackPage({ routeSpec, api, ui, contractStatus }) {
                   handlePreviewContractApi({ action: 'validate', totalCredits: 18 });
                 }}
               >
-                Thử 18/24 TC (Hợp lệ cân bằng)
+                Thử 18/30 TC (Hợp lệ cân bằng)
               </Button>
               <Button
                 variant={plannedCredits === 6 ? 'danger' : 'secondary'}
@@ -190,14 +190,14 @@ export function Tv3FallbackPage({ routeSpec, api, ui, contractStatus }) {
                 Thử 6 TC (&lt; 10 TC: Vi phạm sàn BR-03)
               </Button>
               <Button
-                variant={plannedCredits === 27 ? 'danger' : 'secondary'}
+                variant={plannedCredits === 32 ? 'danger' : 'secondary'}
                 size="sm"
                 onClick={() => {
-                  setPlannedCredits(27);
-                  handlePreviewContractApi({ action: 'validate', totalCredits: 27 });
+                  setPlannedCredits(32);
+                  handlePreviewContractApi({ action: 'validate', totalCredits: 32 });
                 }}
               >
-                Thử 27 TC (&gt; 24 TC: Vượt trần BR-04)
+                Thử 32 TC (&gt; 30 TC: Vượt trần BR-04)
               </Button>
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: 'var(--text-xs)', marginLeft: '8px' }}>
                 <input

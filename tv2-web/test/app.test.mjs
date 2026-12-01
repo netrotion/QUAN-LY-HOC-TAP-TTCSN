@@ -100,7 +100,7 @@ test('2. Kiểm thử các kịch bản UI Flow & PRD (AC-01..AC-05, BR-01..BR-1
     (err) => err instanceof ApiClientError && err.code === 'INVALID_TRANSCRIPT_FORMAT'
   );
 
-  // BR-03 & BR-04 (Màn hình 5): Kiểm tra quy chế giới hạn tín chỉ 10 - 24 TC
+  // BR-03 & BR-04 (Màn hình 5): Kiểm tra quy chế giới hạn tín chỉ 10 - 30 TC
   const validPlan = await client.planner.validate({ totalCredits: 18 });
   assert.equal(validPlan.valid, true);
   assert.equal(validPlan.status, 'VALIDATED');
@@ -109,7 +109,7 @@ test('2. Kiểm thử các kịch bản UI Flow & PRD (AC-01..AC-05, BR-01..BR-1
   assert.equal(underloadPlan.valid, false);
   assert.equal(underloadPlan.status, 'DRAFT');
 
-  const overloadPlan = await client.planner.validate({ totalCredits: 27 });
+  const overloadPlan = await client.planner.validate({ totalCredits: 32 });
   assert.equal(overloadPlan.valid, false);
 
   // Màn hình 4: Sơ đồ cây có đủ 4 trạng thái màu Node (GREEN, RED, YELLOW, GRAY)

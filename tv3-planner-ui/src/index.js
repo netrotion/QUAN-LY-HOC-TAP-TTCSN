@@ -14,6 +14,7 @@ import { CurriculumTreeModal } from './components/CurriculumTreeModal.js';
 import { DatePicker } from './components/DatePicker.js';
 import { Select } from './components/Select.js';
 import { MarkdownContent } from './components/MarkdownContent.js';
+import { SvgIcon } from './components/SvgIcon.js';
 import {
   plannerStore,
   PLAN_STATUSES,
@@ -90,6 +91,7 @@ export {
   DatePicker,
   Select,
   MarkdownContent,
+  SvgIcon,
   PlanHistoryModal,
   CurriculumTreeModal,
   plannerStore,

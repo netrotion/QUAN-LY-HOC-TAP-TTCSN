@@ -118,7 +118,7 @@ export const STUDENT_PRESETS = Object.freeze({
     avatarChar: 'N',
     presetLabel: 'Sinh viên chưa có bảng điểm',
     badgeType: 'neutral',
-    badgeText: 'ℹ️ Chưa nạp bảng điểm',
+    badgeText: 'Chưa nạp bảng điểm',
     warnings: [
       'Tài khoản mới: Chưa có dữ liệu bảng điểm. Vui lòng tải bảng điểm e-HaUI hoặc nhập điểm để kích hoạt các tính năng cố vấn.'
     ],
@@ -578,7 +578,7 @@ export const AUDIT_REMEDIATION_PROPOSAL = Object.freeze({
     {
       semesterCode: '2026_1',
       semesterName: 'Học kỳ 1 (2026 - 2027) — Kỳ 7 (Bù đắp điều kiện)',
-      workloadAssessment: 'Cân bằng tải chuẩn HaUI (15 / 24 TC)',
+      workloadAssessment: 'Cân bằng tải chuẩn HaUI (15 / 30 TC)',
       totalCredits: 15,
       expectedGpa: 3.4,
       courses: [
@@ -612,7 +612,7 @@ export const AUDIT_REMEDIATION_PROPOSAL = Object.freeze({
           credits: 3,
           courseType: 'Bắt buộc chuyên ngành',
           targetGrade: 'B+ (3.5)',
-          rationale: 'Tích lũy đủ khối lượng học kỳ chính 10–24 TC (BR-03)'
+          rationale: 'Tích lũy đủ khối lượng học kỳ chính 10–30 TC (BR-03)'
         },
         {
           courseCode: 'IT4001',
@@ -627,7 +627,7 @@ export const AUDIT_REMEDIATION_PROPOSAL = Object.freeze({
     {
       semesterCode: '2026_2',
       semesterName: 'Học kỳ 2 (2026 - 2027) — Kỳ 8 (Đồ án Tốt nghiệp)',
-      workloadAssessment: 'Tập trung Đồ án TN (10 / 24 TC)',
+      workloadAssessment: 'Tập trung Đồ án TN (10 / 30 TC)',
       totalCredits: 10,
       expectedGpa: 3.6,
       courses: [

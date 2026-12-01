@@ -15,7 +15,11 @@ beforeEach(() => {
 test('Task 3.5 - 1: Quản lý kế hoạch nhiều kỳ và phương án đề xuất', () => {
   const plan = plannerStore.getPlan();
   assert.ok(Array.isArray(plan.semesters), 'Kế hoạch phải có danh sách các học kỳ');
-  assert.ok(plan.semesters.length >= 3, 'Kế hoạch mẫu có ít nhất 3 học kỳ (Kỳ 7, Kỳ 8, Kỳ hè)');
+  assert.equal(plan.semesters.length, 4, 'Kế hoạch mẫu có đủ 4 học kỳ HaUI (2 kỳ chính + 2 kỳ phụ)');
+  assert.deepEqual(
+    plan.semesters.map((s) => s.semesterCode),
+    ['2026_1', '2026_SPRING', '2026_2', '2026_SUMMER']
+  );
 
   // Phương án đề xuất
   const proposal = {

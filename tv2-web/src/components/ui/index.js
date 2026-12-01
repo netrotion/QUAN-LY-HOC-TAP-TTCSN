@@ -14,8 +14,9 @@ import { Error } from './Error.jsx';
 import { EmptyState } from './EmptyState.jsx';
 import { DatePicker } from './DatePicker.jsx';
 import { Select } from './Select.jsx';
+import { SvgIcon } from './SvgIcon.jsx';
 
-export { Button, Card, Table, Modal, Loading, Error, EmptyState, DatePicker, Select };
+export { Button, Card, Table, Modal, Loading, Error, EmptyState, DatePicker, Select, SvgIcon };
 
 /**
  * Bộ UI Component V0 đóng gói theo hợp đồng Dependency Injection `createStudentRoutes({ api, ui })`
@@ -29,7 +30,8 @@ export const ui = Object.freeze({
   Error,
   EmptyState,
   DatePicker,
-  Select
+  Select,
+  SvgIcon
 });
 
 export default ui;

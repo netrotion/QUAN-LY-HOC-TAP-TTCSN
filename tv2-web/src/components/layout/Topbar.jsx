@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from './animatedNavigation.jsx';
 import { api } from '../../services/apiClient.js';
+import { SvgIcon } from '../ui/SvgIcon.jsx';
 
 /**
  * Topbar Component (TV2 — design-base-v1)
@@ -34,9 +35,7 @@ export function Topbar({ collapsed = false, onToggleCollapse }) {
             title={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
             aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
-              {collapsed ? 'menu' : 'menu_open'}
-            </span>
+            <SvgIcon name={collapsed ? 'menu' : 'menu_open'} size={20} />
           </button>
         )}
       </div>
@@ -49,9 +48,7 @@ export function Topbar({ collapsed = false, onToggleCollapse }) {
           className="haui-topbar__ai-btn"
           title="Tư vấn lộ trình nhanh với AI"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
-            auto_awesome
-          </span>
+          <SvgIcon name="auto_awesome" size={16} />
           <span className="haui-topbar__ai-text">Tư vấn lộ trình nhanh với AI</span>
         </Link>
 
@@ -61,9 +58,7 @@ export function Topbar({ collapsed = false, onToggleCollapse }) {
           className="haui-topbar__avatar-btn"
           title={`Hồ sơ: ${student?.fullName || 'Sinh viên'}`}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-            person
-          </span>
+          <SvgIcon name="person" size={18} />
         </Link>
       </div>
     </header>

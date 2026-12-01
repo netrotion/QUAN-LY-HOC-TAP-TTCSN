@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { plannerStore, PLAN_STATUSES } from '../services/plannerStore.js';
 import * as plannerApi from '../services/plannerApiService.js';
 import { Select } from '../components/Select.js';
+import { SvgIcon } from '../components/SvgIcon.js';
 
 const h = React.createElement;
 
@@ -674,7 +675,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
             gap: '12px'
           }
         },
-        h('span', { className: 'material-symbols-outlined', style: { fontSize: '48px', color: 'var(--color-mid-gray, #737373)', marginBottom: '4px' } }, 'insights'),
+        h(SvgIcon, { name: 'insights', size: 48, style: { color: 'var(--color-mid-gray, #737373)', marginBottom: '4px' } }),
         h('h2', { style: { fontSize: '20px', fontWeight: 600, color: 'var(--color-ink, #0a0a0a)', margin: 0 } }, 'Chưa có dữ liệu bảng điểm để chạy What-if'),
         h('p', { style: { fontSize: '14px', color: 'var(--color-mid-gray, #737373)', margin: '0 0 16px', lineHeight: 1.6, maxWidth: '480px' } }, 'Bộ công cụ mô phỏng điểm số, tối ưu hóa ROI học cải thiện và tính điểm mục tiêu ngược cần dữ liệu bảng điểm cá nhân để tính toán. Vui lòng nạp bảng điểm từ sv.haui.edu.vn để kích hoạt.'),
         h(
@@ -687,7 +688,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
               else if (typeof window !== 'undefined') window.location.href = '/transcript';
             }
           },
-          h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'upload_file'),
+          h(SvgIcon, { name: 'upload_file', size: 18 }),
           h('span', null, 'Nạp bảng điểm e-HaUI ngay')
         )
       )
@@ -708,7 +709,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
         h(
           'button',
           { type: 'button', className: 'haui-breadcrumb__home', onClick: () => onNavigate?.('/') },
-          h('span', { className: 'material-symbols-outlined haui-breadcrumb__icon', 'aria-hidden': 'true' }, 'home'),
+          h(SvgIcon, { name: 'home', className: 'haui-breadcrumb__icon' }),
           'Trang chủ'
         ),
         h('span', { className: 'haui-breadcrumb__separator', 'aria-hidden': 'true' }, '/'),
@@ -758,7 +759,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                 showToast('Đã khôi phục các tham số mặc định.');
               }
             },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'restart_alt'),
+            h(SvgIcon, { name: 'restart_alt', size: 18 }),
             h('span', null, 'Đặt lại mặc định')
           ),
           h(
@@ -768,7 +769,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
               className: 'haui-pill-btn-paper',
               onClick: () => window.print()
             },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'file_download'),
+            h(SvgIcon, { name: 'file_download', size: 18 }),
             h('span', null, 'Xuất báo cáo')
           ),
           h(
@@ -778,7 +779,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
               className: 'haui-pill-btn-dark',
               onClick: () => showToast('Đã lưu kịch bản vào bộ nhớ phiên làm việc.')
             },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'bookmark_added'),
+            h(SvgIcon, { name: 'bookmark_added', size: 18 }),
             h('span', null, 'Lưu kịch bản')
           ),
           h(
@@ -789,7 +790,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
               onClick: handleExitSimulation,
               title: 'Thoát thử nghiệm'
             },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'close'),
+            h(SvgIcon, { name: 'close', size: 18 }),
             h('span', null, 'Thoát thử nghiệm')
           )
         )
@@ -814,7 +815,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
       h(
         'div',
         { style: { width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--color-canvas, #f5f5f5)', color: 'var(--color-ink, #0a0a0a)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } },
-        h('span', { className: 'material-symbols-outlined', style: { fontSize: '20px' } }, 'science')
+        h(SvgIcon, { name: 'science', size: 20 })
       ),
       h(
         'div',
@@ -855,7 +856,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
               boxShadow: '0 8px 30px rgba(0, 0, 0, 0.16)'
             }
           },
-          h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'check_circle'),
+          h(SvgIcon, { name: 'check_circle', size: 18 }),
           h('span', null, toastMessage)
         )
       : null,
@@ -876,7 +877,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
           h(
             'div',
             { style: { width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-mid-gray)' } },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'school')
+            h(SvgIcon, { name: 'school', size: 16 })
           )
         ),
         h(
@@ -922,7 +923,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
           h(
             'div',
             { style: { width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff' } },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'trending_up')
+            h(SvgIcon, { name: 'trending_up', size: 16 })
           )
         ),
         h(
@@ -955,7 +956,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
           h(
             'div',
             { style: { width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-mid-gray)' } },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'flag')
+            h(SvgIcon, { name: 'flag', size: 16 })
           )
         ),
         h(
@@ -990,7 +991,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
           h(
             'div',
             { style: { width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-mid-gray)' } },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'layers')
+            h(SvgIcon, { name: 'layers', size: 16 })
           )
         ),
         h(
@@ -1034,7 +1035,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
           h(
             'div',
             { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' }, 'aria-hidden': true }, t.icon),
+            h(SvgIcon, { name: t.icon, size: 18 }),
             h('strong', { style: { fontSize: '13px', color: 'var(--color-ink)' } }, t.name)
           ),
           h('p', { style: { margin: '2px 0 0', fontSize: '12px', color: 'var(--color-mid-gray)', lineHeight: 1.4 } }, t.description)
@@ -1114,7 +1115,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                 'div',
                 { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px', borderRadius: '9999px', backgroundColor: 'var(--color-surface-alt)', border: '1px solid var(--color-hairline)', fontSize: '13px', color: 'var(--color-ink)' } },
                 h('span', null, 'Học kỳ 7 • 6 môn (18 TC)'),
-                h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px', color: 'var(--color-mid-gray)' } }, 'calendar_month')
+                h(SvgIcon, { name: 'calendar_month', size: 18, style: { color: 'var(--color-mid-gray)' } })
               )
             )
           ),
@@ -1224,7 +1225,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                           h(
                             'button',
                             { type: 'button', className: 'haui-sidebar__profile-logout', title: 'Khóa/Mở môn' },
-                            h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'lock_open')
+                            h(SvgIcon, { name: 'lock_open', size: 18 })
                           )
                         )
                       )
@@ -1244,7 +1245,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                     className: 'haui-pill-btn-canvas',
                     onClick: () => showToast('Đã mở hộp thoại thêm môn học giả lập.')
                   },
-                  h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'add_circle'),
+                  h(SvgIcon, { name: 'add_circle', size: 18 }),
                   h('span', null, 'Thêm môn học giả lập')
                 ),
                 h(
@@ -1408,7 +1409,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                       showToast('Đã khôi phục bảng điểm ban đầu.');
                     }
                   },
-                  h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'replay'),
+                  h(SvgIcon, { name: 'replay', size: 18 }),
                   h('span', null, 'Đặt lại bảng điểm ban đầu')
                 ),
                 h(
@@ -1421,7 +1422,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                       className: 'haui-pill-btn-dark',
                       onClick: () => executeSimulation(activeTool)
                     },
-                    h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'calculate'),
+                    h(SvgIcon, { name: 'calculate', size: 18 }),
                     h('span', null, 'Tính toán kết quả')
                   ),
                   h(
@@ -1432,7 +1433,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                       style: { backgroundColor: '#16a34a' },
                       onClick: handleApplyToPlanner
                     },
-                    h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'task_alt'),
+                    h(SvgIcon, { name: 'task_alt', size: 18 }),
                     h('span', null, 'Áp dụng vào Kế hoạch học tập')
                   )
                 )
@@ -1462,7 +1463,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
             h(
               'div',
               { style: { width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-ink)' } },
-              h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'show_chart')
+              h(SvgIcon, { name: 'show_chart', size: 18 })
             )
           ),
 
@@ -1563,7 +1564,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
               h('h2', { style: { margin: 0, fontSize: '18px', fontWeight: 600, color: 'var(--color-ink)' } }, 'Phân tích độ nhạy & Khả thi'),
               h('p', { style: { margin: '4px 0 0', fontSize: '12px', color: 'var(--color-mid-gray)' } }, 'Đánh giá áp lực học tập và tỷ lệ hoàn thành mục tiêu')
             ),
-            h('span', { className: 'material-symbols-outlined', style: { fontSize: '20px', color: 'var(--color-mid-gray)' } }, 'psychology')
+            h(SvgIcon, { name: 'psychology', size: 20, style: { color: 'var(--color-mid-gray)' } })
           ),
 
           // Gauge Bar
@@ -1597,7 +1598,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
             h(
               'div',
               { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)' } },
-              h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'lightbulb'),
+              h(SvgIcon, { name: 'lightbulb', size: 18 }),
               h('span', null, 'Lời khuyên tối ưu lộ trình')
             ),
             h(
@@ -1676,7 +1677,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                   title: 'Áp dụng kịch bản 2',
                   onClick: () => showToast('Đã chuyển sang Kịch bản 2.')
                 },
-                h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'play_circle')
+                h(SvgIcon, { name: 'play_circle', size: 18 })
               )
             ),
             h(
@@ -1701,7 +1702,7 @@ export function WhatIfSimulatorPage({ api, ui, initialTool, tool, onNavigate } =
                   title: 'Áp dụng kịch bản 3',
                   onClick: () => showToast('Đã chuyển sang Kịch bản 3.')
                 },
-                h('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'play_circle')
+                h(SvgIcon, { name: 'play_circle', size: 18 })
               )
             )
           )

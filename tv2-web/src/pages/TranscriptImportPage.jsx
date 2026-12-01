@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAnimatedNavigate } from '../components/layout/animatedNavigation.jsx';
-import { Button, Card, EmptyState, Table, Select } from '../components/ui/index.js';
+import { Button, Card, EmptyState, Table, Select, SvgIcon } from '../components/ui/index.js';
 import {
   commitTranscriptRecords,
   convertScore10ToGrade,
@@ -421,7 +421,7 @@ export function TranscriptImportPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <nav className="haui-breadcrumb" aria-label="Đường dẫn trang">
             <button type="button" className="haui-breadcrumb__home" onClick={() => navigate('/dashboard')}>
-              <span className="material-symbols-outlined haui-breadcrumb__icon" aria-hidden="true">home</span>
+              <SvgIcon name="home" className="haui-breadcrumb__icon" />
               Trang chủ
             </button>
             <span className="haui-breadcrumb__separator" aria-hidden="true">/</span>
@@ -441,7 +441,7 @@ export function TranscriptImportPage() {
             className="haui-pill-btn-paper"
             onClick={() => navigate('/dashboard')}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>arrow_back</span>
+            <SvgIcon name="arrow_back" size={16} />
             <span>Về Dashboard</span>
           </button>
         </div>
@@ -660,7 +660,7 @@ export function TranscriptImportPage() {
                     marginBottom: '12px'
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>cloud_upload</span>
+                  <SvgIcon name="cloud_upload" size={24} />
                 </div>
                 <p style={{ margin: 0, fontSize: '14px', fontWeight: 500, color: 'var(--color-ink)' }}>
                   Kéo thả tệp tin hoặc nhấn để chọn
@@ -679,7 +679,7 @@ export function TranscriptImportPage() {
                 <div style={{ backgroundColor: 'var(--color-surface-alt)', borderRadius: '18px', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                     <div style={{ width: '36px', height: '36px', borderRadius: '9999px', backgroundColor: 'var(--color-paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-ink)', flexShrink: 0, boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)' }}>
-                      <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>description</span>
+                      <SvgIcon name="description" size={20} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                       <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -739,7 +739,7 @@ export function TranscriptImportPage() {
                         boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
                       }}
                     >
-                      <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>edit_note</span>
+                      <SvgIcon name="edit_note" size={20} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--color-ink)' }}>
@@ -752,7 +752,7 @@ export function TranscriptImportPage() {
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--color-mid-gray)', paddingTop: '4px', borderTop: '1px solid var(--color-hairline)' }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--color-ink)' }}>task_alt</span>
+                    <SvgIcon name="task_alt" size={16} style={{ color: 'var(--color-ink)' }} />
                     <span>Đang có <strong>{draftRecords.length}</strong> học phần trong danh sách xem trước</span>
                   </div>
                 </div>
@@ -766,7 +766,7 @@ export function TranscriptImportPage() {
                   style={{ justifyContent: 'center' }}
                   onClick={() => setShowAddModal(true)}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
+                  <SvgIcon name="add" size={18} />
                   <span>Thêm môn học</span>
                 </button>
 
@@ -782,7 +782,7 @@ export function TranscriptImportPage() {
                     }
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>tune</span>
+                  <SvgIcon name="tune" size={18} />
                   <span>Quy đổi thang điểm</span>
                 </button>
               </div>
@@ -825,7 +825,7 @@ export function TranscriptImportPage() {
                   flexShrink: 0
                 }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>verified</span>
+                <SvgIcon name="verified" size={20} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -861,7 +861,7 @@ export function TranscriptImportPage() {
                 className="haui-pill-btn-dark"
                 onClick={() => setCurrentStep(3)}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>sync</span>
+                <SvgIcon name="sync" size={16} />
                 <span>Xác nhận &amp; Cập nhật vào hệ thống</span>
               </button>
             </div>
@@ -874,9 +874,7 @@ export function TranscriptImportPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 {/* Search input */}
                 <div style={{ position: 'relative', width: '280px' }}>
-                  <span className="material-symbols-outlined" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '18px', color: 'var(--color-mid-gray)' }}>
-                    search
-                  </span>
+                  <SvgIcon name="search" size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-mid-gray)' }} />
                   <input
                     type="text"
                     className="haui-input"
@@ -920,7 +918,7 @@ export function TranscriptImportPage() {
                   style={{ fontSize: '12px', padding: '6px 12px' }}
                   onClick={() => setShowAddModal(true)}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>add</span>
+                  <SvgIcon name="add" size={16} />
                   <span>Thêm môn</span>
                 </button>
                 <button
@@ -929,7 +927,7 @@ export function TranscriptImportPage() {
                   style={{ fontSize: '12px', padding: '6px 12px', color: 'var(--color-ember)' }}
                   onClick={handleClearAllRecords}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>delete_sweep</span>
+                  <SvgIcon name="delete_sweep" size={16} />
                   <span>Xóa tất cả</span>
                 </button>
               </div>
@@ -1057,7 +1055,7 @@ export function TranscriptImportPage() {
                           title="Xóa môn này"
                           onClick={() => handleDeleteRecord(idx)}
                         >
-                          <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>delete</span>
+                          <SvgIcon name="delete" size={16} />
                         </button>
                       </td>
                     </tr>
@@ -1210,7 +1208,7 @@ export function TranscriptImportPage() {
                     color: 'var(--color-ink)'
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>post_add</span>
+                  <SvgIcon name="post_add" size={18} />
                 </div>
                 <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 600, color: 'var(--color-ink)' }}>
                   Thêm Môn Học Mới
@@ -1413,7 +1411,7 @@ export function TranscriptImportPage() {
                   type="submit"
                   className="haui-pill-btn-dark"
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
+                  <SvgIcon name="add" size={18} />
                   <span>Thêm Vào Bảng Điểm</span>
                 </button>
               </div>

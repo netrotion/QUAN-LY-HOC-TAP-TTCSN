@@ -1,6 +1,13 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { plannerStore, PLAN_STATUSES } from '../src/index.js';
+import React from 'react';
+import ReactDOMServer from 'react-dom/server';
+import { plannerStore, PLAN_STATUSES, StudyPlannerPage } from '../src/index.js';
+import {
+  sortHauiSemesters,
+  isAuxiliarySemester,
+  evaluatePlanRules
+} from '../src/services/plannerStore.js';
 
 const findEntry = (planId) => plannerStore.getHistory().find((h) => h.planId === planId);
 const activeEntries = () => plannerStore.getHistory().filter((h) => h.status === PLAN_STATUSES.ACTIVE);
@@ -152,7 +159,7 @@ test('F23-004: Hủy thay đổi sau khi kích hoạt quay về đúng bản ACT
   const restored = plannerStore.getPlan();
   assert.equal(restored.planId, activatedId);
   assert.equal(restored.status, PLAN_STATUSES.ACTIVE);
-  assert.ok(!restored.semesters[1].courses.some((c) => c.courseCode === 'IT7010'));
+  assert.ok(!restored.semesters.find((s) => s.semesterCode === '2026_2').courses.some((c) => c.courseCode === 'IT7010'));
   assert.equal(plannerStore.getHistory().length, historyLength, 'Lịch sử phải giữ nguyên');
   assert.equal(findEntry('plan-haui-2026-v2.3').status, PLAN_STATUSES.ARCHIVED);
 });
@@ -170,4 +177,87 @@ test('F23-004: bản nháp tách từ bản ACTIVE được lưu riêng, không 
   assert.equal(findEntry(draftId).status, PLAN_STATUSES.DRAFT);
   assert.equal(findEntry(activatedId).status, PLAN_STATUSES.ACTIVE);
   assert.equal(activeEntries().length, 1);
+});
+
+test('HaUI 4 kỳ (2 kỳ chính + 2 kỳ phụ): sắp xếp đúng thứ tự Kỳ 1 -> Kỳ xuân -> Kỳ 2 -> Kỳ hè', () => {
+  const unsorted = [
+    { semesterCode: '2025_SUMMER', semesterName: 'Học kỳ hè (2025-2026)', totalCredits: 4, courses: [] },
+    { semesterCode: '2025_2', semesterName: 'Học kỳ 2 (2025-2026)', totalCredits: 16, courses: [] },
+    { semesterCode: '2025_SPRING', semesterName: 'Học kỳ xuân (2025-2026)', totalCredits: 3, courses: [] },
+    { semesterCode: '2025_1', semesterName: 'Học kỳ 1 (2025-2026)', totalCredits: 18, courses: [] }
+  ];
+
+  const sorted = sortHauiSemesters(unsorted);
+  assert.deepEqual(
+    sorted.map((s) => s.semesterCode),
+    ['2025_1', '2025_SPRING', '2025_2', '2025_SUMMER']
+  );
+
+  assert.equal(isAuxiliarySemester('2025_1'), false);
+  assert.equal(isAuxiliarySemester('2025_SPRING'), true);
+  assert.equal(isAuxiliarySemester('2025_2'), false);
+  assert.equal(isAuxiliarySemester('2025_SUMMER'), true);
+
+  const ruleCheck = evaluatePlanRules({ semesters: sorted });
+  assert.equal(ruleCheck.valid, true, `Kỳ xuân (3 TC) và Kỳ hè (4 TC) là kỳ phụ (<= 12 TC) nên phải hợp lệ: ${ruleCheck.violations.join('; ')}`);
+
+  // Kỳ chính tối đa 30 TC: 28 TC hợp lệ, 31 TC vi phạm
+  assert.equal(
+    evaluatePlanRules({ semesters: [{ semesterCode: '2025_1', semesterName: 'Học kỳ 1', totalCredits: 28, courses: [] }] }).valid,
+    true
+  );
+  const overloadCheck = evaluatePlanRules({ semesters: [{ semesterCode: '2025_1', semesterName: 'Học kỳ 1', totalCredits: 31, courses: [] }] });
+  assert.equal(overloadCheck.valid, false);
+  assert.ok(overloadCheck.violations.some((v) => v.includes('30 TC')));
+
+  plannerStore.loadPlanDetail({
+    planId: 'plan-haui-4-sem',
+    planName: 'Kế hoạch 4 kỳ HaUI',
+    planVersion: 1,
+    status: PLAN_STATUSES.DRAFT,
+    semesters: unsorted
+  });
+
+  const mockUi = {
+    Card: ({ title, subtitle, children }) => React.createElement('section', null, React.createElement('h3', null, title), React.createElement('p', null, subtitle), children),
+    Table: () => null,
+    Button: ({ children }) => React.createElement('button', null, children),
+    Modal: () => null
+  };
+  const html = ReactDOMServer.renderToStaticMarkup(React.createElement(StudyPlannerPage, { ui: mockUi }));
+  assert.ok(html.includes('2 kỳ chính + 2 kỳ phụ'), 'KPI phải hiển thị đúng 2 kỳ chính + 2 kỳ phụ');
+
+  const idx1 = html.indexOf('Học kỳ 1 (2025-2026)');
+  const idxSpring = html.indexOf('Học kỳ xuân (2025-2026)');
+  const idx2 = html.indexOf('Học kỳ 2 (2025-2026)');
+  const idxSummer = html.indexOf('Học kỳ hè (2025-2026)');
+  assert.ok(idx1 >= 0 && idx1 < idxSpring && idxSpring < idx2 && idx2 < idxSummer, 'UI phải render đúng thứ tự Kỳ 1 -> Kỳ xuân -> Kỳ 2 -> Kỳ hè');
+});
+
+test('Kế hoạch 2 kỳ (Kỳ phụ tiếp theo -> Kỳ chính tiếp theo): hiển thị đúng KPI và thứ tự thẻ học kỳ', () => {
+  plannerStore.loadPlanDetail({
+    planId: 'plan-haui-next-2-sem',
+    planName: 'Kế hoạch 2 kỳ tiếp theo',
+    planVersion: 1,
+    status: PLAN_STATUSES.DRAFT,
+    semesters: [
+      { semesterCode: '2026_1', semesterName: 'Kỳ chính tiếp theo', totalCredits: 18, courses: [] },
+      { semesterCode: '2025_SUMMER', semesterName: 'Kỳ phụ tiếp theo', totalCredits: 6, courses: [] }
+    ]
+  });
+
+  const mockUi = {
+    Card: ({ title, subtitle, children }) => React.createElement('section', null, React.createElement('h3', null, title), React.createElement('p', null, subtitle), children),
+    Table: () => null,
+    Button: ({ children }) => React.createElement('button', null, children),
+    Modal: () => null
+  };
+  const html = ReactDOMServer.renderToStaticMarkup(React.createElement(StudyPlannerPage, { ui: mockUi }));
+  assert.ok(html.includes('1 kỳ chính + 1 kỳ phụ'), 'KPI phải hiển thị đúng 1 kỳ chính + 1 kỳ phụ');
+  assert.ok(html.includes('Kỳ phụ tiếp theo → Kỳ chính tiếp theo'), 'KPI phải hiển thị đúng luồng Kỳ phụ tiếp theo -> Kỳ chính tiếp theo');
+  assert.ok(!html.includes('(Học kỳ tiếp theo)'), 'Không lặp hậu tố (Học kỳ tiếp theo) khi tên kỳ đã có "tiếp theo"');
+
+  const idxAux = html.indexOf('<h3>Kỳ phụ tiếp theo</h3>');
+  const idxMain = html.indexOf('<h3>Kỳ chính tiếp theo</h3>');
+  assert.ok(idxAux >= 0 && idxAux < idxMain, 'UI phải render Kỳ phụ tiếp theo trước Kỳ chính tiếp theo');
 });

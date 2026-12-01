@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { plannerStore, PLAN_STATUSES } from '../services/plannerStore.js';
 import * as plannerApi from '../services/plannerApiService.js';
 import { MarkdownContent } from '../components/MarkdownContent.js';
+import { SvgIcon } from '../components/SvgIcon.js';
 
 /**
  * 4 Gợi ý câu hỏi thông minh (Quick Prompt Pills) chuẩn Màn hình 2 UI Flow & prototype `ai_advisor`
@@ -48,10 +49,6 @@ export function ChatAdvisorPage({
   const [toastMessage, setToastMessage] = useState('');
   const [lastFailedQuery, setLastFailedQuery] = useState(null);
   const lastTurnRef = useRef(null);
-  const fileInputRef = useRef(null);
-  const [attachedFile, setAttachedFile] = useState(null);
-  const attachedFileRef = useRef(attachedFile);
-  attachedFileRef.current = attachedFile;
 
   // Sinh viên hiện tại từ apiConfig
   const [student, setStudent] = useState(() => api?.getConfig?.()?.sessionStudent || null);
@@ -164,33 +161,6 @@ export function ChatAdvisorPage({
     }
   }, [onNavigate]);
 
-  // Xử lý chọn tệp từ máy
-  const handleFileSelect = useCallback((e) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) {
-      const sizeStr = file.size < 1024 * 1024
-        ? `${(file.size / 1024).toFixed(1)} KB`
-        : `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
-      setAttachedFile({
-        name: file.name,
-        size: sizeStr,
-        type: file.type,
-        raw: file
-      });
-      showToast(`Đã chọn tệp "${file.name}" (${sizeStr}) từ máy.`);
-    }
-    if (e.target) {
-      e.target.value = '';
-    }
-  }, [showToast]);
-
-  // Xử lý nút đính kèm -> mở hộp thoại chọn tệp từ máy
-  const handleAttachmentClick = useCallback(() => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  }, []);
-
   // Trợ giúp chuẩn hóa lỗi phản hồi
   const handleChatError = useCallback((err, userMsgId) => {
     const isUnavailable =
@@ -233,13 +203,8 @@ export function ChatAdvisorPage({
   // Xử lý gửi tin nhắn tới API cố vấn học vụ (api.advisor.chat / POST /advisor/chat/stream)
   const handleSendMessage = useCallback(async (customText, retry) => {
     const rawText = typeof customText === 'string' ? customText : inputValue;
-    const currentAttachment = attachedFileRef.current;
-    if ((!rawText || !rawText.trim()) && !currentAttachment) return;
-
-    const attachmentHeader = currentAttachment ? `[Tệp đính kèm: ${currentAttachment.name} (${currentAttachment.size})]` : '';
-    const trimmed = rawText && rawText.trim()
-      ? (currentAttachment ? `${attachmentHeader}\n${rawText.trim()}` : rawText.trim())
-      : `${attachmentHeader}\nVui lòng phân tích tài liệu đính kèm này.`;
+    const trimmed = rawText ? rawText.trim() : '';
+    if (!trimmed) return;
     const clientTimestamp = retry?.clientTimestamp || new Date().toISOString();
 
     // 1. Thêm tin nhắn của người dùng vào dòng hội thoại
@@ -248,8 +213,7 @@ export function ChatAdvisorPage({
       id: userMsgId,
       sender: 'user',
       senderName: student?.fullName || 'Nguyễn Văn An',
-      text: rawText?.trim() || 'Vui lòng phân tích tài liệu đính kèm.',
-      attachment: currentAttachment ? { name: currentAttachment.name, size: currentAttachment.size } : null,
+      text: trimmed,
       clientTimestamp,
       timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
       failed: false
@@ -258,7 +222,6 @@ export function ChatAdvisorPage({
     lastTurnRef.current = { id: userMsgId, text: trimmed, clientTimestamp, conversationId };
     setMessages((prev) => [...prev.filter((m) => m.id !== retry?.id), userMsg]);
     setInputValue('');
-    setAttachedFile(null);
     setLoading(true);
     setError(null);
     setLastFailedQuery(trimmed);
@@ -535,7 +498,7 @@ export function ChatAdvisorPage({
             className: 'haui-breadcrumb__home',
             onClick: () => navigateTo('/'),
           },
-          React.createElement('span', { className: 'material-symbols-outlined haui-breadcrumb__icon', 'aria-hidden': 'true' }, 'home'),
+          React.createElement(SvgIcon, { name: 'home', className: 'haui-breadcrumb__icon' }),
           'Trang chủ'
         ),
         React.createElement('span', { className: 'haui-breadcrumb__separator', 'aria-hidden': 'true' }, '/'),
@@ -595,7 +558,7 @@ export function ChatAdvisorPage({
               onClick: handleNewConversation,
               title: 'Làm mới phiên hội thoại'
             },
-            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '15px' } }, 'refresh'),
+            React.createElement(SvgIcon, { name: 'refresh', size: 15 }),
             React.createElement('span', null, 'Làm mới phiên chat')
           ),
           React.createElement(
@@ -607,7 +570,7 @@ export function ChatAdvisorPage({
               onClick: () => window.print(),
               title: 'Lưu hoặc in hội thoại dưới dạng PDF'
             },
-            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '15px' } }, 'download'),
+            React.createElement(SvgIcon, { name: 'download', size: 15 }),
             React.createElement('span', null, 'Lưu hội thoại (.pdf)')
           )
         )
@@ -636,7 +599,7 @@ export function ChatAdvisorPage({
               boxShadow: '0 8px 30px rgba(0, 0, 0, 0.16)'
             }
           },
-          React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'check_circle'),
+          React.createElement(SvgIcon, { name: 'check_circle', size: 18 }),
           React.createElement('span', null, toastMessage)
         )
       : null,
@@ -725,7 +688,7 @@ export function ChatAdvisorPage({
                       color: 'var(--color-ink)'
                     }
                   },
-                  React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '24px' } }, 'smart_toy')
+                  React.createElement(SvgIcon, { name: 'smart_toy', size: 24 })
                 ),
                 React.createElement(
                   'h3',
@@ -761,27 +724,6 @@ export function ChatAdvisorPage({
                       React.createElement(
                         'div',
                         { className: 'haui-chat-bubble-user' },
-                        msg.attachment
-                          ? React.createElement(
-                              'div',
-                              {
-                                style: {
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '6px',
-                                  padding: '4px 10px',
-                                  borderRadius: '8px',
-                                  backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                                  fontSize: '12px',
-                                  marginBottom: '6px',
-                                  maxWidth: '100%'
-                                }
-                              },
-                              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '15px' } }, 'attach_file'),
-                              React.createElement('span', { style: { fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, msg.attachment.name),
-                              React.createElement('span', { style: { fontSize: '11px', opacity: 0.85 } }, `(${msg.attachment.size})`)
-                            )
-                          : null,
                         React.createElement('p', { style: { margin: 0, whiteSpace: 'pre-line' } }, msg.text)
                       ),
                       React.createElement(
@@ -830,7 +772,7 @@ export function ChatAdvisorPage({
                           marginTop: '4px'
                         }
                       },
-                      React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'person')
+                      React.createElement(SvgIcon, { name: 'person', size: 18 })
                     )
                   );
                 }
@@ -865,7 +807,7 @@ export function ChatAdvisorPage({
                         marginTop: '4px'
                       }
                     },
-                    React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'auto_awesome')
+                    React.createElement(SvgIcon, { name: 'auto_awesome', size: 18 })
                   ),
                   React.createElement(
                     'div',
@@ -906,7 +848,7 @@ export function ChatAdvisorPage({
                               color: 'var(--color-mid-gray)'
                             }
                           },
-                          React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '14px' } }, 'verified'),
+                          React.createElement(SvgIcon, { name: 'verified', size: 14 }),
                           'Công thức thang 4'
                         )
                       ),
@@ -931,7 +873,7 @@ export function ChatAdvisorPage({
                                 border: '1px solid var(--color-hairline, #e5e5e5)'
                               }
                             },
-                            React.createElement('span', { className: 'material-symbols-outlined haui-spin', style: { fontSize: '15px' } }, 'progress_activity'),
+                            React.createElement(SvgIcon, { name: 'progress_activity', size: 15, className: 'haui-spin' }),
                             React.createElement('span', null, msg.statusText)
                           )
                         : null,
@@ -958,7 +900,7 @@ export function ChatAdvisorPage({
                             React.createElement(
                               'div',
                               { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)' } },
-                              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'calculate'),
+                              React.createElement(SvgIcon, { name: 'calculate', size: 18 }),
                               msg.calculationData.title || 'Phân tích công thức tính điểm tích lũy:'
                             ),
                             React.createElement(
@@ -1006,7 +948,7 @@ export function ChatAdvisorPage({
                                   flexShrink: 0
                                 }
                               },
-                              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '20px' } }, 'flag')
+                              React.createElement(SvgIcon, { name: 'flag', size: 20 })
                             ),
                             React.createElement(
                               'div',
@@ -1062,7 +1004,7 @@ export function ChatAdvisorPage({
                                   React.createElement(
                                     'div',
                                     { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--color-ink)', marginBottom: '8px' } },
-                                    React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px', color: 'var(--color-mid-gray)' } }, sc.icon || 'info'),
+                                    React.createElement(SvgIcon, { name: sc.icon || 'info', size: 16, style: { color: 'var(--color-mid-gray)' } }),
                                     sc.title
                                   ),
                                   React.createElement(
@@ -1104,7 +1046,7 @@ export function ChatAdvisorPage({
                                 gap: '12px'
                               }
                             },
-                            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '22px', color: 'var(--color-ember, #e7000b)', flexShrink: 0, marginTop: '2px' } }, 'warning'),
+                            React.createElement(SvgIcon, { name: 'warning', size: 22, style: { color: 'var(--color-ember, #e7000b)', marginTop: '2px' } }),
                             React.createElement(
                               'div',
                               { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -1143,17 +1085,11 @@ export function ChatAdvisorPage({
                                       color: ck.done ? 'var(--color-ink)' : 'var(--color-mid-gray)'
                                     }
                                   },
-                                  React.createElement(
-                                    'span',
-                                    {
-                                      className: 'material-symbols-outlined',
-                                      style: {
-                                        fontSize: '16px',
-                                        color: ck.done ? '#16a34a' : 'var(--color-ember, #e7000b)'
-                                      }
-                                    },
-                                    ck.done ? 'check_circle' : 'cancel'
-                                  ),
+                                  React.createElement(SvgIcon, {
+                                    name: ck.done ? 'check_circle' : 'cancel',
+                                    size: 16,
+                                    style: { color: ck.done ? '#16a34a' : 'var(--color-ember, #e7000b)' }
+                                  }),
                                   React.createElement('span', null, ck.text)
                                 )
                               )
@@ -1174,14 +1110,14 @@ export function ChatAdvisorPage({
                                   type: 'button',
                                   className: act.primary ? 'haui-pill-btn-dark' : 'haui-pill-btn-canvas',
                                   onClick: () => {
-                                    if (act.route === '/transcript') {
-                                      handleAttachmentClick();
+                                    if (act.route === '/transcript' && typeof onOpenTranscript === 'function') {
+                                      onOpenTranscript();
                                     } else {
                                       navigateTo(act.route);
                                     }
                                   }
                                 },
-                                act.icon ? React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, act.icon) : null,
+                                act.icon ? React.createElement(SvgIcon, { name: act.icon, size: 16 }) : null,
                                 React.createElement('span', null, act.label)
                               )
                             )
@@ -1241,7 +1177,7 @@ export function ChatAdvisorPage({
                                       className: 'haui-pill-btn-dark',
                                       onClick: () => handleAcceptProposal(msg.id, msg.planProposal)
                                     },
-                                    React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'check'),
+                                    React.createElement(SvgIcon, { name: 'check', size: 16 }),
                                     React.createElement('span', null, 'Chấp nhận phương án')
                                   ),
                                   React.createElement(
@@ -1251,7 +1187,7 @@ export function ChatAdvisorPage({
                                       className: 'haui-pill-btn-paper',
                                       onClick: () => handleRequestAlternative()
                                     },
-                                    React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'replay'),
+                                    React.createElement(SvgIcon, { name: 'replay', size: 16 }),
                                     React.createElement('span', null, 'Phương án khác')
                                   ),
                                   React.createElement(
@@ -1267,7 +1203,7 @@ export function ChatAdvisorPage({
                               : React.createElement(
                                   'div',
                                   { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#16a34a', fontWeight: 600 } },
-                                  React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'check_circle'),
+                                  React.createElement(SvgIcon, { name: 'check_circle', size: 16 }),
                                   'Đã nạp vào Study Planner. Bạn có thể mở tab "Kế hoạch học tập" để tinh chỉnh.'
                                 )
                           )
@@ -1310,7 +1246,7 @@ export function ChatAdvisorPage({
                               onClick: () => showToast('Cảm ơn bạn đã đóng góp đánh giá hữu ích!'),
                               style: { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-mid-gray)', padding: '2px', display: 'flex', alignItems: 'center' }
                             },
-                            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'thumb_up')
+                            React.createElement(SvgIcon, { name: 'thumb_up', size: 16 })
                           ),
                           React.createElement(
                             'button',
@@ -1320,7 +1256,7 @@ export function ChatAdvisorPage({
                               onClick: () => showToast('Hệ thống đã ghi nhận phản hồi để hoàn thiện mô hình!'),
                               style: { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-mid-gray)', padding: '2px', display: 'flex', alignItems: 'center' }
                             },
-                            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'thumb_down')
+                            React.createElement(SvgIcon, { name: 'thumb_down', size: 16 })
                           ),
                           React.createElement(
                             'button',
@@ -1330,7 +1266,7 @@ export function ChatAdvisorPage({
                               onClick: () => handleCopyText(msg.text),
                               style: { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-mid-gray)', padding: '2px', display: 'flex', alignItems: 'center' }
                             },
-                            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'content_copy')
+                            React.createElement(SvgIcon, { name: 'content_copy', size: 16 })
                           )
                         )
                       )
@@ -1348,7 +1284,7 @@ export function ChatAdvisorPage({
             ? React.createElement(
                 'div',
                 { style: { display: 'flex', alignItems: 'center', gap: '10px', padding: '16px', color: 'var(--color-mid-gray)', fontSize: '13px' } },
-                React.createElement('span', { className: 'material-symbols-outlined haui-spin', style: { fontSize: '20px' } }, 'progress_activity'),
+                React.createElement(SvgIcon, { name: 'progress_activity', size: 20, className: 'haui-spin' }),
                 React.createElement('span', null, 'AI đang đối chiếu bảng điểm và phân tích quy chế đào tạo HaUI...')
               )
             : null,
@@ -1374,80 +1310,9 @@ export function ChatAdvisorPage({
                 gap: '6px'
               }
             },
-            React.createElement('input', {
-              type: 'file',
-              ref: fileInputRef,
-              style: { display: 'none' },
-              accept: '.pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv,.docx,.doc,.txt',
-              onChange: handleFileSelect
-            }),
-            attachedFile && React.createElement(
-              'div',
-              {
-                style: {
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '4px 12px',
-                  borderRadius: '9999px',
-                  backgroundColor: 'var(--color-canvas, #f5f5f5)',
-                  border: '1px solid var(--color-hairline, #e5e5e5)',
-                  fontSize: '12px',
-                  color: 'var(--color-ink, #0a0a0a)',
-                  alignSelf: 'flex-start',
-                  maxWidth: '100%',
-                  boxSizing: 'border-box'
-                }
-              },
-              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px', color: 'var(--color-ink)' } }, 'attach_file'),
-              React.createElement('span', { style: { fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, attachedFile.name),
-              React.createElement('span', { style: { fontSize: '11px', color: 'var(--color-mid-gray, #737373)' } }, `(${attachedFile.size})`),
-              React.createElement(
-                'button',
-                {
-                  type: 'button',
-                  onClick: () => setAttachedFile(null),
-                  title: 'Gỡ tệp đính kèm',
-                  style: {
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    padding: '2px',
-                    color: 'var(--color-mid-gray, #737373)'
-                  }
-                },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '14px' } }, 'close')
-              )
-            ),
             React.createElement(
               'div',
               { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-              // Nút Đính kèm
-              React.createElement(
-                'button',
-                {
-                  type: 'button',
-                  title: 'Tải tệp lên từ máy (PDF, Ảnh, Excel, Word, Text)',
-                  onClick: handleAttachmentClick,
-                  style: {
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: 'var(--heroui-radius-full, 9999px)',
-                    backgroundColor: attachedFile ? 'var(--color-ink, #0a0a0a)' : 'var(--color-canvas, #f5f5f5)',
-                    color: attachedFile ? '#ffffff' : 'var(--color-mid-gray, #737373)',
-                    border: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                    transition: 'all 150ms'
-                  }
-                },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'attach_file')
-              ),
               // Input text
               React.createElement('input', {
                 type: 'text',
@@ -1467,29 +1332,6 @@ export function ChatAdvisorPage({
                   fontFamily: 'inherit'
                 }
               }),
-              // Nút Mic giọng nói
-              React.createElement(
-                'button',
-                {
-                  type: 'button',
-                  title: 'Nhập giọng nói',
-                  onClick: () => showToast('Tính năng nhận diện giọng nói đang hoàn thiện.'),
-                  style: {
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--color-canvas, #f5f5f5)',
-                    border: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'var(--color-mid-gray, #737373)',
-                    cursor: 'pointer',
-                    flexShrink: 0
-                  }
-                },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'mic')
-              ),
               // Nút Gửi
               React.createElement(
                 'button',
@@ -1497,7 +1339,7 @@ export function ChatAdvisorPage({
                   type: 'button',
                   title: 'Gửi yêu cầu',
                   onClick: () => handleSendMessage(),
-                  disabled: loading || (!inputValue.trim() && !attachedFile),
+                  disabled: loading || !inputValue.trim(),
                   style: {
                     width: '40px',
                     height: '40px',
@@ -1508,14 +1350,14 @@ export function ChatAdvisorPage({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    cursor: loading || (!inputValue.trim() && !attachedFile) ? 'not-allowed' : 'pointer',
-                    opacity: loading || (!inputValue.trim() && !attachedFile) ? 0.45 : 1,
+                    cursor: loading || !inputValue.trim() ? 'not-allowed' : 'pointer',
+                    opacity: loading || !inputValue.trim() ? 0.45 : 1,
                     flexShrink: 0,
                     boxShadow: '0 2px 6px rgba(0, 0, 0, 0.15)',
                     transition: 'all 150ms'
                   }
                 },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'send')
+                React.createElement(SvgIcon, { name: 'send', size: 18 })
               )
             ),
             React.createElement(
@@ -1569,7 +1411,7 @@ export function ChatAdvisorPage({
             React.createElement(
               'div',
               { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '20px', color: 'var(--color-ink)' } }, 'badge'),
+              React.createElement(SvgIcon, { name: 'badge', size: 20, style: { color: 'var(--color-ink)' } }),
               React.createElement('h2', { style: { margin: 0, fontSize: '16px', fontWeight: 600, color: 'var(--color-ink)' } }, 'Hồ sơ nạp vào AI')
             ),
             React.createElement(
@@ -1641,7 +1483,7 @@ export function ChatAdvisorPage({
               React.createElement(
                 'span',
                 { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--color-ink)', fontWeight: 500 } },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, student?.hasTranscript !== false ? 'cloud_done' : 'cloud_off'),
+                React.createElement(SvgIcon, { name: student?.hasTranscript !== false ? 'cloud_done' : 'cloud_off', size: 16 }),
                 student?.hasTranscript !== false ? 'Đã đồng bộ' : 'Chưa nạp điểm'
               )
             )
@@ -1677,7 +1519,7 @@ export function ChatAdvisorPage({
           React.createElement(
             'div',
             { style: { display: 'flex', alignItems: 'center', gap: '8px', paddingBottom: '10px', borderBottom: '1px solid var(--color-hairline)' } },
-            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '20px', color: 'var(--color-ink)' } }, 'history'),
+            React.createElement(SvgIcon, { name: 'history', size: 20, style: { color: 'var(--color-ink)' } }),
             React.createElement('h2', { style: { margin: 0, fontSize: '16px', fontWeight: 600, color: 'var(--color-ink)' } }, 'Lịch sử hội thoại')
           ),
           historyError && React.createElement('p', { style: { margin: 0, fontSize: '13px', color: 'var(--color-ember, #b91c1c)' } }, historyError),

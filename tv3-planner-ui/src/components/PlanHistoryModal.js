@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { plannerStore, PLAN_STATUSES } from '../services/plannerStore.js';
+import { SvgIcon } from './SvgIcon.js';
 
 /**
  * Modal Quản lý & Lịch sử các phiên bản Kế hoạch học tập (Plan History) — TV3
@@ -27,6 +28,7 @@ export function PlanHistoryModal({ isOpen, onClose, ui, api, onPlanChanged }) {
 
   const sessionStudent = api?.getConfig?.()?.sessionStudent;
   const isStudentEmpty = Boolean(
+    !plannerStore.isLive &&
     sessionStudent &&
     (sessionStudent.hasTranscript === false || sessionStudent.id === 'empty' || sessionStudent.studentId === 'std-2026-empty')
   );
@@ -265,7 +267,7 @@ export function PlanHistoryModal({ isOpen, onClose, ui, api, onPlanChanged }) {
                 color: 'var(--color-mid-gray, #737373)'
               }
             },
-            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '32px', marginBottom: '8px' } }, 'folder_open'),
+            React.createElement(SvgIcon, { name: 'folder_open', size: 32, style: { marginBottom: '8px' } }),
             React.createElement('div', { style: { fontWeight: 600, color: 'var(--color-ink, #0a0a0a)', fontSize: '14px' } }, 'Chưa có bản kế hoạch nào trong lịch sử'),
             React.createElement('p', { style: { margin: '4px 0 0', fontSize: '12px' } }, 'Hãy lưu bản nháp hoặc kích hoạt kế hoạch để bắt đầu theo dõi.')
           )

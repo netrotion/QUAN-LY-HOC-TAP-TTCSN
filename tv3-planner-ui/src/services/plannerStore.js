@@ -14,7 +14,33 @@ export const PLAN_STATUSES = Object.freeze({
   ARCHIVED: 'ARCHIVED'
 });
 
-// Dữ liệu mẫu khởi tạo cho kế hoạch nhiều kỳ (Kỳ 7, Kỳ 8, Kỳ hè)
+const HAUI_TERM_ORDER = Object.freeze({
+  1: 0,
+  SPRING: 1,
+  2: 2,
+  SUMMER: 3
+});
+
+export function isAuxiliarySemester(semesterCode) {
+  const upper = String(semesterCode || '').trim().toUpperCase();
+  return upper.includes('SPRING') || upper.includes('SUMMER');
+}
+
+export function getSemesterSortWeight(semesterCode) {
+  const upper = String(semesterCode || '').trim().toUpperCase();
+  const match = upper.match(/^(\d{4})_(1|SPRING|2|SUMMER)$/);
+  if (!match) return Number.MAX_SAFE_INTEGER;
+  return Number(match[1]) * 10 + (HAUI_TERM_ORDER[match[2]] ?? 4);
+}
+
+export function sortHauiSemesters(semesters) {
+  if (!Array.isArray(semesters)) return [];
+  return [...semesters].sort(
+    (a, b) => getSemesterSortWeight(a?.semesterCode) - getSemesterSortWeight(b?.semesterCode)
+  );
+}
+
+// Dữ liệu mẫu khởi tạo cho 4 học kỳ chuẩn HaUI: 2 kỳ chính + 2 kỳ phụ (Kỳ 1 -> Kỳ xuân -> Kỳ 2 -> Kỳ hè)
 export const INITIAL_MULTI_SEMESTER_PLAN = Object.freeze({
   planId: 'plan-haui-2026-v2.4',
   planName: 'Kế hoạch học tập cá nhân (Đại học Công nghiệp Hà Nội)',
@@ -24,13 +50,13 @@ export const INITIAL_MULTI_SEMESTER_PLAN = Object.freeze({
   projectedCpa: 3.32,
   projectedRank: 'Bằng Giỏi (CPA ≥ 3.20)',
   totalEarnedCredits: 108,
-  totalRequiredCredits: 145,
-  remainingCredits: 37,
+  totalRequiredCredits: 147,
+  remainingCredits: 39,
   semesters: [
     {
       semesterCode: '2026_1',
-      semesterName: 'Học kỳ 1 (2026 - 2027) — Kỳ 7',
-      workloadAssessment: 'Cân bằng (18 / 24 TC)',
+      semesterName: 'Học kỳ 1 (2026 - 2027)',
+      workloadAssessment: 'Cân bằng (18 / 30 TC)',
       totalCredits: 18,
       expectedGpa: 3.35,
       courses: [
@@ -85,9 +111,26 @@ export const INITIAL_MULTI_SEMESTER_PLAN = Object.freeze({
       ]
     },
     {
+      semesterCode: '2026_SPRING',
+      semesterName: 'Học kỳ xuân (2026 - 2027)',
+      workloadAssessment: 'Kỳ phụ mùa xuân (2 / 12 TC tối đa)',
+      totalCredits: 2,
+      expectedGpa: 3.60,
+      courses: [
+        {
+          courseCode: 'SK2002',
+          courseName: 'Kỹ năng giao tiếp và làm việc nhóm',
+          credits: 2,
+          courseType: 'Bổ trợ (Kỳ phụ)',
+          targetGrade: 'A (4.0)',
+          rationale: 'Bổ sung học phần bổ trợ nhẹ vào kỳ phụ mùa xuân giữa Kỳ 1 và Kỳ 2 (tối đa 12 TC/kỳ phụ)'
+        }
+      ]
+    },
+    {
       semesterCode: '2026_2',
-      semesterName: 'Học kỳ 2 (2026 - 2027) — Kỳ 8',
-      workloadAssessment: 'Tập trung chuyên sâu (15 / 24 TC)',
+      semesterName: 'Học kỳ 2 (2026 - 2027)',
+      workloadAssessment: 'Tập trung chuyên sâu (15 / 30 TC)',
       totalCredits: 15,
       expectedGpa: 3.40,
       courses: [
@@ -126,9 +169,9 @@ export const INITIAL_MULTI_SEMESTER_PLAN = Object.freeze({
       ]
     },
     {
-      semesterCode: '2027_SUMMER',
-      semesterName: 'Học kỳ phụ (Kỳ hè 2027)',
-      workloadAssessment: 'Thực tập tăng tốc (4 / 8 TC tối đa)',
+      semesterCode: '2026_SUMMER',
+      semesterName: 'Học kỳ hè (2026 - 2027)',
+      workloadAssessment: 'Kỳ phụ mùa hè (4 / 12 TC tối đa)',
       totalCredits: 4,
       expectedGpa: 3.80,
       courses: [
@@ -138,16 +181,16 @@ export const INITIAL_MULTI_SEMESTER_PLAN = Object.freeze({
           credits: 4,
           courseType: 'Học vượt / Thực tập',
           targetGrade: 'A (4.0)',
-          rationale: 'Thực hiện tại doanh nghiệp liên kết CNTT, tối đa 8 TC/kỳ phụ'
+          rationale: 'Thực hiện tại doanh nghiệp liên kết CNTT, tối đa 12 TC/kỳ phụ'
         }
       ]
     }
   ],
   aiRiskAdvice:
-    'Lộ trình phân bổ 37 tín chỉ còn lại vào 2 kỳ chính và 1 kỳ hè đảm bảo đúng tiến độ tốt nghiệp chuẩn 4 năm. Môn Toán rời rạc (MATH1002) được ưu tiên học ngay ở Kỳ 7 để gỡ nút thắt tiên quyết.',
+    'Lộ trình phân bổ 39 tín chỉ còn lại theo đúng 4 học kỳ HaUI (2 kỳ chính: Kỳ 1, Kỳ 2 và 2 kỳ phụ: Kỳ xuân, Kỳ hè). Môn Toán rời rạc (MATH1002) được ưu tiên học ngay ở Kỳ 1 để gỡ nút thắt tiên quyết.',
   warnings: [
-    'Kiểm tra quy chế HaUI: Kỳ 7 (18 TC) và Kỳ 8 (15 TC) thỏa mãn giới hạn 10-24 TC (BR-03/BR-04).',
-    'Kỳ hè (4 TC) nằm trong giới hạn tối đa 8 TC theo quy chế đào tạo tín chỉ HaUI.'
+    'Kiểm tra quy chế HaUI: Kỳ 1 (18 TC) và Kỳ 2 (15 TC) thỏa mãn giới hạn 10-30 TC (BR-03/BR-04).',
+    'Kỳ xuân (2 TC) và Kỳ hè (4 TC) nằm trong giới hạn tối đa 12 TC/kỳ phụ theo quy chế đào tạo tín chỉ HaUI.'
   ]
 });
 
@@ -174,7 +217,7 @@ const buildFixtureSemester = (semesterCode, workloadAssessment, courses) => {
   };
 };
 
-const [FIXTURE_SEM_7, FIXTURE_SEM_8, FIXTURE_SEM_SUMMER] = INITIAL_MULTI_SEMESTER_PLAN.semesters;
+const [FIXTURE_SEM_7, FIXTURE_SEM_SPRING, FIXTURE_SEM_8, FIXTURE_SEM_SUMMER] = INITIAL_MULTI_SEMESTER_PLAN.semesters;
 
 // Dữ liệu chi tiết (snapshot) của từng phiên bản fixture trong lịch sử.
 // Mỗi bản ghi lịch sử phải mang đủ cấu trúc học kỳ/môn học để "Mở lại" và "Kích hoạt" đúng bản được chọn (F23-002, F23-003).
@@ -198,8 +241,8 @@ const FIXTURE_PLAN_SNAPSHOTS = Object.freeze({
     status: PLAN_STATUSES.ARCHIVED,
     projectedCpa: 3.18,
     semesters: [
-      buildFixtureSemester('2026_1', 'Quá tải (22 / 24 TC)', [...clone(FIXTURE_SEM_7.courses), findFixtureCourse('IT6080')]),
-      buildFixtureSemester('2026_2', 'Tốt nghiệp sớm (15 / 24 TC)', [
+      buildFixtureSemester('2026_1', 'Quá tải (22 / 30 TC)', [...clone(FIXTURE_SEM_7.courses), findFixtureCourse('IT6080')]),
+      buildFixtureSemester('2026_2', 'Tốt nghiệp sớm (15 / 30 TC)', [
         findFixtureCourse('IT6090'),
         findFixtureCourse('IT6015'),
         findFixtureCourse('SK2001'),
@@ -218,7 +261,7 @@ const FIXTURE_PLAN_SNAPSHOTS = Object.freeze({
     semesters: [
       buildFixtureSemester(
         '2026_1',
-        'Cân bằng (18 / 24 TC)',
+        'Cân bằng (18 / 30 TC)',
         FIXTURE_SEM_7.courses.map((c) =>
           c.courseCode === 'IT6010'
             ? {
@@ -247,11 +290,11 @@ export const INITIAL_PLAN_HISTORY = Object.freeze([
     name: 'Kế hoạch học tập đề xuất (Bản nháp mới)',
     status: PLAN_STATUSES.DRAFT,
     updatedAt: '10 phút trước',
-    totalSemesters: 3,
-    totalCredits: 37,
+    totalSemesters: 4,
+    totalCredits: 39,
     projectedCpa: 3.32,
     badge: 'Bản nháp (Đang chỉnh sửa)',
-    note: 'Đã bổ sung môn Tự chọn IT6010 và phân bổ thực tập vào kỳ hè.',
+    note: 'Phân bổ đủ 4 kỳ HaUI (2 kỳ chính + 2 kỳ phụ): Kỳ 1, Kỳ xuân, Kỳ 2, Kỳ hè.',
     snapshot: FIXTURE_PLAN_SNAPSHOTS['plan-haui-2026-v2.4']
   },
   {
@@ -352,16 +395,16 @@ export function evaluatePlanRules(plan) {
 
   for (const sem of semesters) {
     const tc = Number(sem.totalCredits) || 0;
-    const isSummer = String(sem.semesterCode || '').includes('SUMMER');
+    const isAuxiliary = isAuxiliarySemester(sem.semesterCode);
 
-    if (isSummer) {
-      if (tc > 8) {
-        violations.push(`${sem.semesterName}: Tổng ${tc} TC vượt trần 8 TC tối đa của học kỳ hè.`);
+    if (isAuxiliary) {
+      if (tc > 12) {
+        violations.push(`${sem.semesterName}: Tổng ${tc} TC vượt trần 12 TC tối đa của học kỳ phụ.`);
       }
     } else if (tc < 10) {
       violations.push(`${sem.semesterName}: Tổng ${tc} TC nhỏ hơn sàn tối thiểu 10 TC trong học kỳ chính (BR-03).`);
-    } else if (tc > 24) {
-      violations.push(`${sem.semesterName}: Tổng ${tc} TC vượt trần tối đa 24 TC trong học kỳ chính (BR-04).`);
+    } else if (tc > 30) {
+      violations.push(`${sem.semesterName}: Tổng ${tc} TC vượt trần tối đa 30 TC trong học kỳ chính (BR-04).`);
     } else if (tc >= 20) {
       warnings.push(`${sem.semesterName}: Tải học tập cao (${tc} TC). Chú ý cân bằng thời gian ôn tập.`);
     }
@@ -395,6 +438,7 @@ class PlannerStore {
     this.loading = false;
     this.isLive = false;
     this.previewStudentId = undefined;
+    this._ensureInFlight = null;
   }
 
   subscribe(listener) {
@@ -590,9 +634,9 @@ class PlannerStore {
 
     this.markEdited();
 
-    // Chuẩn hóa cấu trúc học kỳ từ proposal
+    // Chuẩn hóa và sắp xếp học kỳ theo đúng trình tự HaUI: Kỳ 1 -> Kỳ xuân -> Kỳ 2 -> Kỳ hè
     if (proposal.semesters && Array.isArray(proposal.semesters)) {
-      this.plan.semesters = clone(proposal.semesters);
+      this.plan.semesters = sortHauiSemesters(clone(proposal.semesters));
     }
     if (proposal.projectedCpa) {
       this.plan.projectedCpa = proposal.projectedCpa;
@@ -938,7 +982,7 @@ class PlannerStore {
    */
   loadPlanDetail(detail) {
     if (!detail) return;
-    const semesters = (detail.semesters || []).map((s) => ({
+    const semesters = sortHauiSemesters((detail.semesters || []).map((s) => ({
       semesterCode: s.semesterCode,
       semesterName: s.semesterName || s.semesterCode,
       totalCredits: s.totalCredits ?? sumCredits(s.courses || []),
@@ -951,7 +995,7 @@ class PlannerStore {
         targetGrade: c.targetGrade || 'A (4.0)',
         rationale: c.rationale || ''
       }))
-    }));
+    })));
 
     this.plan = {
       planId: detail.planId,
@@ -1072,6 +1116,45 @@ class PlannerStore {
   }
 
   /**
+   * Nạp kế hoạch từ máy chủ; nếu chưa có kế hoạch nào và không chỉ định planId,
+   * tự động gọi POST /planner/generate để sinh phương án đề xuất ngay khi vào trang.
+   * Gom các lời gọi đồng thời theo sinh viên + planId (tránh trùng lặp khi React StrictMode mount kép).
+   */
+  async ensurePlanLoadedAsync(api, preferredPlanId = null, generateOptions = {}) {
+    if (!api) return { success: false, message: 'Thiếu API client' };
+    const currentStudentId = () => api.getConfig?.()?.sessionStudent?.studentId ?? null;
+    const studentId = currentStudentId();
+    const key = `${studentId ?? ''}::${preferredPlanId || ''}`;
+    if (this._ensureInFlight?.key === key) {
+      return this._ensureInFlight.promise;
+    }
+
+    const promise = (async () => {
+      const fetchRes = await this.fetchPlansAsync(api, preferredPlanId);
+      if (!fetchRes?.success) return fetchRes;
+      if (currentStudentId() !== studentId) return { success: false };
+
+      const hasSemesters = Array.isArray(this.plan?.semesters) && this.plan.semesters.length > 0;
+      if (!preferredPlanId && !hasSemesters) {
+        const genRes = await this.generatePlanAsync(api, {
+          targetGraduationSemester: '2026_1',
+          includeSummerSemesters: true,
+          ...generateOptions
+        });
+        return { ...genRes, autoGenerated: true };
+      }
+      return { ...fetchRes, autoGenerated: false };
+    })().finally(() => {
+      if (this._ensureInFlight?.key === key) {
+        this._ensureInFlight = null;
+      }
+    });
+
+    this._ensureInFlight = { key, promise };
+    return promise;
+  }
+
+  /**
    * Tạo phương án trực tiếp không cần Chat thông qua POST /planner/generate.
    * Giữ nguyên nội dung khi API lỗi.
    */
@@ -1084,7 +1167,7 @@ class PlannerStore {
       const res = await plannerApi.generateStudyPlan(api, {
         targetGraduationSemester: options.targetGraduationSemester || '2026_1',
         targetCpa: options.targetCpa ?? this.plan.targetCpa ?? 3.20,
-        maxCreditsPerSemester: options.maxCreditsPerSemester ?? 24,
+        maxCreditsPerSemester: options.maxCreditsPerSemester ?? 30,
         includeSummerSemesters: options.includeSummerSemesters ?? true,
         selectedRetakeCourseCodes: options.selectedRetakeCourseCodes || [],
         dataRevision: options.dataRevision || this.plan.dataRevision || null
@@ -1094,7 +1177,7 @@ class PlannerStore {
       this.isLive = true;
       this.apiError = null;
 
-      const semesters = (res.semesters || []).map((s) => ({
+      const semesters = sortHauiSemesters((res.semesters || []).map((s) => ({
         semesterCode: s.semesterCode,
         semesterName: s.semesterName || s.semesterCode,
         totalCredits: s.totalCredits ?? sumCredits(s.courses || []),
@@ -1107,7 +1190,7 @@ class PlannerStore {
           targetGrade: c.targetGrade || 'A (4.0)',
           rationale: c.rationale || ''
         }))
-      }));
+      })));
 
       // Kế hoạch được sinh luôn ở DRAFT, chưa lưu (planId/planVersion null)
       this.previewStudentId = studentId;

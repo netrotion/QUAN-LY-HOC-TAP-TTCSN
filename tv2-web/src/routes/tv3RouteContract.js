@@ -43,7 +43,7 @@ export const TV3_DEFAULT_FALLBACK_SPECS = Object.freeze([
     owner: 'TV3 — FE Kế hoạch & AI (Task 1.4)',
     endpointPreview: 'POST /api/v1/planner/generate',
     description:
-      'Cho phép sinh viên tùy chỉnh môn học, kiểm tra ràng buộc quy chế 10–24 tín chỉ thời gian thực (BR-03/BR-04) và lưu vào Lộ trình mục tiêu (State Machine: DRAFT → VALIDATED → ACTIVE → COMPLETED / ARCHIVED).'
+      'Cho phép sinh viên tùy chỉnh môn học, kiểm tra ràng buộc quy chế 10–30 tín chỉ thời gian thực (BR-03/BR-04) và lưu vào Lộ trình mục tiêu (State Machine: DRAFT → VALIDATED → ACTIVE → COMPLETED / ARCHIVED).'
   },
   {
     path: '/recommendations',

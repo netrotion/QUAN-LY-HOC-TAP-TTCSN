@@ -4,7 +4,7 @@ import { plannerStore } from '@haui/planner-ui';
 import { api } from '../services/apiClient.js';
 import { CertificatesPanel } from './CertificatesPanel.jsx';
 import { HAUI_BUSINESS_RULES } from '../services/mockFixtures.js';
-import { Button, Card, EmptyState, Error as ErrorBox, Loading, Modal, Table } from '../components/ui/index.js';
+import { Button, Card, EmptyState, Error as ErrorBox, Loading, Modal, SvgIcon, Table } from '../components/ui/index.js';
 import {
   buildAuditRemediationProposal,
   classifyAcademicRank,
@@ -206,16 +206,14 @@ export function AcademicProgressPage() {
 
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span
-              className="material-symbols-outlined"
+            <SvgIcon
+              name={isSuccess ? 'check_circle' : isRedAlert ? 'error' : 'info'}
+              size={16}
               style={{
-                fontSize: '16px',
                 color: isSuccess ? '#16a34a' : isRedAlert ? '#dc2626' : '#ea580c',
                 flexShrink: 0
               }}
-            >
-              {isSuccess ? 'check_circle' : isRedAlert ? 'error' : 'info'}
-            </span>
+            />
             <span
               style={{
                 color: isSuccess ? 'var(--color-ink)' : isRedAlert ? '#dc2626' : '#c2410c',
@@ -233,15 +231,6 @@ export function AcademicProgressPage() {
   ];
 
   // Cấu hình bảng các điều kiện tồn đọng / Chứng chỉ còn thiếu (AC-05)
-  const CERT_LABELS = {
-    MOS: 'Tin học MOS',
-    ELECTIVE_CREDITS: 'Tín chỉ tự chọn',
-    TOEIC: 'Ngoại ngữ TOEIC',
-    VSTEP: 'Tiếng Anh VSTEP',
-    GDTC: 'Giáo dục thể chất',
-    GDQP_AN: 'GD Quốc phòng'
-  };
-
   const formatVnDate = (str) => {
     if (!str) return 'Chưa ấn định';
     const match = String(str).match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -252,20 +241,6 @@ export function AcademicProgressPage() {
   };
 
   const pendingColumns = [
-    {
-      key: 'certificateType',
-      title: 'Mã điều kiện',
-      width: '160px',
-      render: (val) => {
-        const label = CERT_LABELS[val] || val;
-        return (
-          <div style={{ display: 'flex', flexDirection: 'column', whiteSpace: 'nowrap' }}>
-            <strong style={{ fontSize: '13px', color: 'var(--color-ink)' }}>{label}</strong>
-            <code style={{ fontSize: '10px', color: 'var(--color-mid-gray)', fontWeight: 500 }}>{val}</code>
-          </div>
-        );
-      }
-    },
     {
       key: 'requiredStandard',
       title: 'Chuẩn yêu cầu',
@@ -479,26 +454,11 @@ export function AcademicProgressPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <nav className="haui-breadcrumb" aria-label="Đường dẫn trang">
               <button type="button" className="haui-breadcrumb__home" onClick={() => navigate('/dashboard')}>
-                <span className="material-symbols-outlined haui-breadcrumb__icon" aria-hidden="true">home</span>
+                <SvgIcon name="home" className="haui-breadcrumb__icon" aria-hidden="true" />
                 Trang chủ
               </button>
               <span className="haui-breadcrumb__separator" aria-hidden="true">/</span>
               <span className="haui-breadcrumb__current" aria-current="page">Kiểm tra điều kiện tốt nghiệp</span>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '2px 8px',
-                  borderRadius: '9999px',
-                  backgroundColor: 'var(--color-paper)',
-                  fontSize: '10px',
-                  color: 'var(--color-mid-gray)',
-                  border: '1px solid var(--color-hairline)',
-                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)'
-                }}
-              >
-                {sessionStudent.cohort || 'Khóa đào tạo'} - {sessionStudent.majorName || sessionStudent.majorCode || 'HaUI'}
-              </span>
             </nav>
 
             <h1
@@ -512,11 +472,6 @@ export function AcademicProgressPage() {
             >
               Kiểm tra điều kiện tốt nghiệp
             </h1>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
-              <span className="haui-badge haui-badge--neutral" style={{ fontSize: '11px' }}>
-                Chế độ: {isProjected ? 'Dự kiến' : 'Thực tế'}
-              </span>
-            </div>
           </div>
 
           {/* Action Buttons */}
@@ -528,17 +483,15 @@ export function AcademicProgressPage() {
               disabled={isRechecking || loading}
               title="Đồng bộ lại dữ liệu rà soát tốt nghiệp"
             >
-              <span
-                className="material-symbols-outlined"
+              <SvgIcon
+                name="sync"
+                size={16}
                 style={{
-                  fontSize: '16px',
                   color: 'var(--color-mid-gray)',
                   transform: isRechecking ? 'rotate(360deg)' : 'none',
                   transition: 'transform 0.5s ease'
                 }}
-              >
-                sync
-              </span>
+              />
               <span>{isRechecking ? 'Đang rà soát...' : 'Rà soát lại dữ liệu'}</span>
             </button>
 
@@ -548,9 +501,7 @@ export function AcademicProgressPage() {
               onClick={() => window.print()}
               title="In hoặc xuất phiếu kiểm tra điều kiện tốt nghiệp chuẩn PDF A4"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--color-mid-gray)' }}>
-                picture_as_pdf
-              </span>
+<SvgIcon name="picture_as_pdf" size={16} style={{ color: 'var(--color-mid-gray)' }} />
               <span>Xuất phiếu kiểm tra (.pdf)</span>
             </button>
 
@@ -560,7 +511,7 @@ export function AcademicProgressPage() {
               onClick={() => navigate('/curriculum')}
               title="Xem sơ đồ cây môn học và đối chiếu khung CTĐT gốc"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>menu_book</span>
+              <SvgIcon name="menu_book" size={16} />
               <span>Đối chiếu khung CTĐT gốc</span>
             </button>
           </div>
@@ -583,7 +534,7 @@ export function AcademicProgressPage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '24px', color: '#d97706' }}>info</span>
+            <SvgIcon name="info" size={24} style={{ color: '#d97706' }} />
             <div>
               <strong style={{ fontSize: '14px', color: '#92400e' }}>Chưa có dữ liệu bảng điểm cá nhân</strong>
               <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#b45309' }}>
@@ -643,7 +594,7 @@ export function AcademicProgressPage() {
             onClick={() => window.print()}
             title="In báo cáo học vụ hoặc Lưu PDF khổ A4 theo chế độ đang chọn"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '15px', color: 'var(--color-mid-gray)' }}>print</span>
+            <SvgIcon name="print" size={15} style={{ color: 'var(--color-mid-gray)' }} />
             <span>In Báo Cáo ({isProjected ? 'Dự kiến' : 'Thực tế'})</span>
           </button>
           <button
@@ -652,7 +603,7 @@ export function AcademicProgressPage() {
             onClick={() => setIsRemediationModalOpen(true)}
             title="Mở bảng lộ trình bù đắp học phần nợ và chứng chỉ còn thiếu"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>build</span>
+            <SvgIcon name="build" size={15} />
             <span>Lập kế hoạch bù đắp</span>
           </button>
         </div>
@@ -674,17 +625,15 @@ export function AcademicProgressPage() {
           boxShadow: '0 1px 4px rgba(0, 0, 0, 0.02)'
         }}
       >
-        <span
-          className="material-symbols-outlined"
+        <SvgIcon
+          name={isProjected ? 'warning' : 'verified_user'}
+          size={22}
           style={{
-            fontSize: '22px',
             color: isProjected ? '#b91c1c' : '#15803d',
             marginTop: '1px',
             flexShrink: 0
           }}
-        >
-          {isProjected ? 'warning' : 'verified_user'}
-        </span>
+        />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <strong
             style={{
@@ -732,7 +681,7 @@ export function AcademicProgressPage() {
               Tổng tiến độ tốt nghiệp
             </span>
             <div style={{ width: '30px', height: '30px', borderRadius: '9999px', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-ink)' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>school</span>
+              <SvgIcon name="school" size={16} />
             </div>
           </div>
           <div style={{ margin: '14px 0 10px', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
@@ -776,7 +725,7 @@ export function AcademicProgressPage() {
               Tín chỉ tích lũy
             </span>
             <div style={{ width: '30px', height: '30px', borderRadius: '9999px', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-ink)' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>fact_check</span>
+              <SvgIcon name="fact_check" size={16} />
             </div>
           </div>
           <div style={{ margin: '14px 0 10px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
@@ -831,7 +780,7 @@ export function AcademicProgressPage() {
               Điểm CPA {isProjected ? 'Dự kiến' : 'Hiện tại'}
             </span>
             <div style={{ width: '30px', height: '30px', borderRadius: '9999px', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-ink)' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>grade</span>
+              <SvgIcon name="grade" size={16} />
             </div>
           </div>
           <div style={{ margin: '14px 0 10px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
@@ -890,7 +839,7 @@ export function AcademicProgressPage() {
               Chứng chỉ bắt buộc
             </span>
             <div style={{ width: '30px', height: '30px', borderRadius: '9999px', backgroundColor: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-ink)' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>verified</span>
+              <SvgIcon name="verified" size={16} />
             </div>
           </div>
           <div style={{ margin: '14px 0 10px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
@@ -915,12 +864,12 @@ export function AcademicProgressPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--color-mid-gray)' }}>
               {certificatesComplete ? (
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--color-ink)', fontWeight: 600 }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>check_circle</span>
+                  <SvgIcon name="check_circle" size={13} />
                   <span>Đã hoàn thành toàn bộ</span>
                 </span>
               ) : (
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--color-ember)' }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>error</span>
+                  <SvgIcon name="error" size={13} />
                   <span>{isLive ? `Thiếu ${liveCertificateItems.length - liveCertificatesDone} chuẩn đầu ra` : 'Thiếu 1 chứng chỉ (MOS)'}</span>
                 </span>
               )}
@@ -1388,12 +1337,6 @@ export function AcademicProgressPage() {
             >
               <Table
                 columns={[
-                  {
-                    key: 'code',
-                    title: 'Mã BR',
-                    width: '90px',
-                    render: (val) => <code style={{ fontWeight: 700, color: 'var(--color-primary)' }}>{val}</code>
-                  },
                   { key: 'title', title: 'Tên quy tắc nghiệp vụ', width: '220px' },
                   { key: 'rule', title: 'Nội dung quy định chi tiết' },
                   {
@@ -1447,7 +1390,7 @@ export function AcademicProgressPage() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '8px' }}>
                 <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--color-ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '20px', color: 'var(--color-ink)' }}>checklist</span>
+                  <SvgIcon name="checklist" size={20} style={{ color: 'var(--color-ink)' }} />
                   <span>Tổng hợp việc cần làm</span>
                 </h2>
                 <span
@@ -1547,7 +1490,7 @@ export function AcademicProgressPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '18px', color: 'var(--color-mid-gray)' }}>support_agent</span>
+                <SvgIcon name="support_agent" size={18} style={{ color: 'var(--color-mid-gray)' }} />
                 <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)' }}>Cần hỗ trợ đối chiếu hồ sơ?</span>
               </div>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--color-mid-gray)', lineHeight: 1.5 }}>

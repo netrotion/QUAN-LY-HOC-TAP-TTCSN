@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { NavLink, useAnimatedNavigate } from './animatedNavigation.jsx';
 import { api } from '../../services/apiClient.js';
 import { logoutStudent } from '../../services/academicStore.js';
+import { SvgIcon } from '../ui/SvgIcon.jsx';
 import hauiLogo from '@haui/logo';
 
 const NAV_ITEMS = Object.freeze([
@@ -141,9 +142,7 @@ export function Sidebar({ collapsed = false }) {
               `haui-sidebar__link ${isActive || (item.to === '/chat' && pathname === '/') || (item.to === '/progress' && pathname === '/profile') ? 'haui-sidebar__link--active' : ''}`.trim()
             }
           >
-            <span className="material-symbols-outlined haui-sidebar__icon" aria-hidden="true">
-              {item.icon}
-            </span>
+            <SvgIcon name={item.icon} className="haui-sidebar__icon" />
             {!collapsed && (
               <span className="haui-sidebar__link-text">{item.label}</span>
             )}
@@ -160,7 +159,7 @@ export function Sidebar({ collapsed = false }) {
             onClick={handleLogout}
             title={`${student?.fullName || 'Sinh viên'} — Nhấn để đăng xuất`}
           >
-            <span className="material-symbols-outlined">person</span>
+            <SvgIcon name="person" size={18} />
           </button>
         ) : (
           <div className="haui-sidebar__profile-card">
@@ -171,9 +170,7 @@ export function Sidebar({ collapsed = false }) {
                 title="Xem hồ sơ sinh viên"
               >
                 <div className="haui-sidebar__profile-avatar">
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                    person
-                  </span>
+                  <SvgIcon name="person" size={18} />
                 </div>
                 <div className="haui-sidebar__profile-info">
                   <p className="haui-sidebar__profile-name">{student?.fullName || 'Nguyễn Văn An'}</p>
@@ -188,9 +185,7 @@ export function Sidebar({ collapsed = false }) {
                 title="Đăng xuất"
                 onClick={handleLogout}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-                  logout
-                </span>
+                <SvgIcon name="logout" size={18} />
               </button>
             </div>
           </div>

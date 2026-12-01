@@ -196,9 +196,13 @@ test('plannerStore manages multi-semester plan, state machine and proposal lifec
   plannerStore.resetToDefault();
   const plan = plannerStore.getPlan();
 
-  // 1. Kiểm tra cấu trúc đa kỳ
+  // 1. Kiểm tra cấu trúc đa kỳ chuẩn HaUI (4 kỳ: Kỳ 1, Kỳ xuân, Kỳ 2, Kỳ hè)
   assert.ok(Array.isArray(plan.semesters));
-  assert.equal(plan.semesters.length, 3, 'Kế hoạch phải có 3 học kỳ: Kỳ 7, Kỳ 8 và Kỳ hè');
+  assert.equal(plan.semesters.length, 4, 'Kế hoạch phải có đủ 4 học kỳ chuẩn HaUI: Kỳ 1, Kỳ xuân, Kỳ 2, Kỳ hè');
+  assert.deepEqual(
+    plan.semesters.map((s) => s.semesterCode),
+    ['2026_1', '2026_SPRING', '2026_2', '2026_SUMMER']
+  );
   assert.equal(plan.status, PLAN_STATUSES.DRAFT);
 
   // 2. Kiểm tra thao tác lưu nháp (Save Draft)
@@ -306,9 +310,9 @@ test('Nghiệm thu Task 2.2b: Tự bấm Chat -> đề xuất -> sửa -> lưu -
   assert.equal(addSuccess, true, 'Thêm môn IT7001 phải thành công');
   assert.equal(plannerStore.getPlan().semesters[0].totalCredits, 19, 'Tổng tín chỉ phải tăng lên 19 TC');
 
-  // Thẩm định tính hợp lệ theo quy chế 10 - 24 TC (BR-03/BR-04)
+  // Thẩm định tính hợp lệ theo quy chế 10 - 30 TC (BR-03/BR-04)
   const validateResult = plannerStore.validatePlan();
-  assert.equal(validateResult.valid, true, '19 TC nằm trong ngưỡng hợp lệ 10-24 TC');
+  assert.equal(validateResult.valid, true, '19 TC nằm trong ngưỡng hợp lệ 10-30 TC');
   assert.equal(validateResult.status, PLAN_STATUSES.VALIDATED);
 
   // BƯỚC 3: Lưu nháp (Save Draft)

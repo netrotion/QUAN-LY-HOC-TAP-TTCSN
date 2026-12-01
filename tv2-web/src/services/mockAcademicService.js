@@ -313,7 +313,7 @@ export function createDefaultPersonas() {
       avatarChar: 'N',
       presetLabel: 'Sinh viên mới (Chưa có bảng điểm)',
       badgeType: 'neutral',
-      badgeText: '○ Tân sinh viên K19',
+      badgeText: 'Tân sinh viên K19',
       hasTranscript: false,
       initialCpa: null,
       initialGpa: null,

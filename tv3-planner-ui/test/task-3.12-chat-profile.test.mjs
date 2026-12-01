@@ -13,6 +13,7 @@ import {
   SAMPLE_K16_PROFILE,
   HAUI_COHORTS
 } from '../src/index.js';
+import { computeProfileCompletion } from '../src/pages/StudentProfilePage.js';
 
 beforeEach(() => {
   plannerStore.resetToDefault();
@@ -467,23 +468,17 @@ test('Task 3.12 - 14: UI test Ranh giới kiến trúc — Tuyệt đối không
   );
 });
 
-test('Task 3.12 - 15: ChatAdvisorPage hỗ trợ chọn và đính kèm tệp từ máy tính', () => {
+test('Task 3.12 - 15: ChatAdvisorPage đã gỡ nút đính kèm tệp và nút mic khỏi thanh nhập chat', () => {
   const srcDir = fs.existsSync(path.resolve('src')) ? path.resolve('src') : path.resolve('tv3-planner-ui/src');
   const chatFile = path.join(srcDir, 'pages/ChatAdvisorPage.js');
   const source = fs.readFileSync(chatFile, 'utf-8');
 
-  assert.ok(source.includes('fileInputRef'), 'ChatAdvisorPage phải có fileInputRef để tương tác với input file');
+  assert.ok(!source.includes('fileInputRef'), 'ChatAdvisorPage không còn input tệp đính kèm cục bộ');
+  assert.ok(!source.includes("name: 'attach_file'"), 'ChatAdvisorPage không còn nút icon attach_file');
+  assert.ok(!source.includes("name: 'mic'"), 'ChatAdvisorPage không còn nút icon mic');
   assert.ok(
-    source.includes('type: \'file\'') || source.includes('type: "file"'),
-    'ChatAdvisorPage phải có input file native để tải tệp từ máy'
-  );
-  assert.ok(
-    source.includes('handleFileSelect'),
-    'ChatAdvisorPage phải có hàm xử lý handleFileSelect khi người dùng chọn tệp'
-  );
-  assert.ok(
-    source.includes('setAttachedFile(null)') || source.includes('Gỡ tệp đính kèm'),
-    'ChatAdvisorPage phải có thao tác gỡ tệp đính kèm khi không muốn gửi'
+    source.includes('onOpenTranscript'),
+    'ChatAdvisorPage vẫn giữ luồng điều hướng onOpenTranscript cho thẻ cảnh báo /transcript'
   );
 });
 
@@ -520,4 +515,41 @@ test('Task 3.12 - 16: StudentProfilePage xóa dòng thẩm định tốt nghiệ
     source.includes('.info-value'),
     'StudentProfilePage dùng class .info-value hiển thị thông tin rõ ràng không bị gạch chân chấm'
   );
+});
+
+test('Task 3.12 - 17: Tiến độ hoàn thành hồ sơ tính đúng theo số thông tin đã điền trong form', () => {
+  assert.deepEqual(computeProfileCompletion([]), { filledCount: 0, totalCount: 0, percent: 0 });
+  assert.deepEqual(computeProfileCompletion(['2024604757', 'Nguyễn Văn A', '   ', '', null, undefined, '0901234567', 'Hà Nội']), {
+    filledCount: 4,
+    totalCount: 8,
+    percent: 50
+  });
+
+  const partialHtml = ReactDOMServer.renderToStaticMarkup(
+    React.createElement(StudentProfilePage, {
+      ui: mockUi,
+      initialProfileData: {
+        ...SAMPLE_K16_PROFILE,
+        email: 'an@haui.edu.vn'
+      }
+    })
+  );
+  assert.ok(partialHtml.includes('3/8 (38%)'), 'Khi chỉ có 3/8 thông tin cá nhân & liên hệ, tiến độ phải hiển thị 3/8 (38%)');
+  assert.ok(partialHtml.includes('Còn thiếu 5 thông tin trong hồ sơ'), 'Phải hiển thị số thông tin còn thiếu');
+
+  const fullHtml = ReactDOMServer.renderToStaticMarkup(
+    React.createElement(StudentProfilePage, {
+      ui: mockUi,
+      initialProfileData: {
+        ...SAMPLE_K16_PROFILE,
+        email: 'an@haui.edu.vn',
+        dob: '01/01/2003',
+        gender: 'Nam',
+        personalEmail: 'an.personal@gmail.com',
+        phone: '0912345678',
+        address: 'Hà Nội'
+      }
+    })
+  );
+  assert.ok(fullHtml.includes('8/8 (100%)'), 'Khi đã điền đủ 8/8 trường, tiến độ phải đạt 8/8 (100%)');
 });

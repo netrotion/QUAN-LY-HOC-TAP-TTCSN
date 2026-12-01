@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { SvgIcon } from './SvgIcon.js';
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const MONTHS = [
@@ -190,20 +191,16 @@ export function DatePicker({
           fontSize: '13px'
         }
       }),
-      React.createElement(
-        'span',
-        {
-          className: 'material-symbols-outlined',
-          style: {
-            position: 'absolute',
-            right: '14px',
-            fontSize: '18px',
-            color: 'var(--color-mid-gray, #737373)',
-            pointerEvents: 'none'
-          }
-        },
-        'calendar_today'
-      )
+      React.createElement(SvgIcon, {
+        name: 'calendar_today',
+        size: 18,
+        style: {
+          position: 'absolute',
+          right: '14px',
+          color: 'var(--color-mid-gray, #737373)',
+          pointerEvents: 'none'
+        }
+      })
     ),
 
     // 2. HeroUI v3 Calendar Popover Dropdown
@@ -259,7 +256,7 @@ export function DatePicker({
                   transition: 'all 150ms'
                 }
               },
-              '‹'
+              React.createElement(SvgIcon, { name: 'chevron_left', size: 15 })
             ),
             React.createElement(
               'div',
@@ -323,7 +320,7 @@ export function DatePicker({
                   transition: 'all 150ms'
                 }
               },
-              '›'
+              React.createElement(SvgIcon, { name: 'chevron_right', size: 15 })
             )
           ),
 

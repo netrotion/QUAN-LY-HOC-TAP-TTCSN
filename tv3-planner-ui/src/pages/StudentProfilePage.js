@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { plannerStore } from '../services/plannerStore.js';
 import { DatePicker } from '../components/DatePicker.js';
+import { SvgIcon } from '../components/SvgIcon.js';
 
 /**
  * Mẫu hồ sơ sinh viên chuẩn HaUI phục vụ khám phá và kiểm thử
@@ -190,6 +191,22 @@ export function getMajorsForFaculty(facultyName) {
 }
 
 /**
+ * Tính số lượng trường đã điền và phần trăm hoàn thành hồ sơ theo dữ liệu thực tế trên form.
+ */
+export function computeProfileCompletion(fields) {
+  if (!Array.isArray(fields) || fields.length === 0) {
+    return { filledCount: 0, totalCount: 0, percent: 0 };
+  }
+  const totalCount = fields.length;
+  const filledCount = fields.filter((val) => String(val ?? '').trim().length > 0).length;
+  return {
+    filledCount,
+    totalCount,
+    percent: Math.round((filledCount / totalCount) * 100)
+  };
+}
+
+/**
  * Màn hình Hồ sơ Sinh viên & Tùy chọn Học tập cá nhân (Student Profile) — TV3
  * Dựa trên prototype `student_profile/code.html` và yêu cầu Task 3.12:
  *
@@ -243,29 +260,42 @@ export function StudentProfilePage({
   const [error, setError] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
-  // Form fields editable — để trống những thông tin chưa được user nhập
-  const [fullNameInput, setFullNameInput] = useState('');
-  const [dobInput, setDobInput] = useState('');
-  const [genderInput, setGenderInput] = useState('');
-  const [personalEmailInput, setPersonalEmailInput] = useState('');
-  const [phoneInput, setPhoneInput] = useState('');
-  const [addressInput, setAddressInput] = useState('');
-  const [advisorClassInput, setAdvisorClassInput] = useState('');
-  const [institutionInput, setInstitutionInput] = useState(initialProfileData?.institutionName || '');
-  const [facultyInput, setFacultyInput] = useState('');
-  const [majorNameInput, setMajorNameInput] = useState('');
-  const [cohortInput, setCohortInput] = useState('');
+  // Form fields editable — khởi tạo từ initialProfileData (nếu có), để trống những thông tin chưa nhập
+  const [fullNameInput, setFullNameInput] = useState(() => initialProfileData?.fullName || '');
+  const [dobInput, setDobInput] = useState(() => initialProfileData?.dob || '');
+  const [genderInput, setGenderInput] = useState(() => initialProfileData?.gender || '');
+  const [personalEmailInput, setPersonalEmailInput] = useState(() => initialProfileData?.personalEmail || '');
+  const [phoneInput, setPhoneInput] = useState(() => initialProfileData?.phone || '');
+  const [addressInput, setAddressInput] = useState(() => initialProfileData?.address || '');
+  const [advisorClassInput, setAdvisorClassInput] = useState(() => initialProfileData?.advisorClass || '');
+  const [institutionInput, setInstitutionInput] = useState(() => initialProfileData?.institutionName || '');
+  const [facultyInput, setFacultyInput] = useState(() => initialProfileData?.faculty || '');
+  const [majorNameInput, setMajorNameInput] = useState(() => initialProfileData?.majorName || '');
+  const [cohortInput, setCohortInput] = useState(() => initialProfileData?.cohort || '');
 
   // Tùy chọn mục tiêu cá nhân
   const [targetCpa, setTargetCpa] = useState('3.20');
   const [graduationPace, setGraduationPace] = useState('STANDARD'); // 'STANDARD' (4 năm) | 'FAST' (3.5 năm)
-  const [specialization, setSpecialization] = useState('');
+  const [specialization, setSpecialization] = useState(() => initialProfileData?.specialization || '');
 
   const currentPlan = plannerStore.getPlan();
   const profileFields = profileData
-    ? [profileData.fullName, profileData.studentCode, profileData.institutionName, profileData.faculty, profileData.majorName, profileData.cohort, profileData.advisorClass, profileData.email]
+    ? [
+        profileData.studentCode,
+        fullNameInput,
+        dobInput,
+        genderInput,
+        profileData.email,
+        personalEmailInput,
+        phoneInput,
+        addressInput
+      ]
     : [];
-  const profileCompletion = Math.round((profileFields.filter(Boolean).length / 8) * 100);
+  const {
+    filledCount: filledProfileFieldCount,
+    totalCount: totalProfileFieldCount,
+    percent: profileCompletion
+  } = computeProfileCompletion(profileFields);
 
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
@@ -844,7 +874,7 @@ export function StudentProfilePage({
           className: 'haui-breadcrumb__home',
           onClick: () => onNavigate?.('/')
         },
-        React.createElement('span', { className: 'material-symbols-outlined haui-breadcrumb__icon', 'aria-hidden': 'true' }, 'home'),
+        React.createElement(SvgIcon, { name: 'home', className: 'haui-breadcrumb__icon' }),
         'Trang chủ'
       ),
       React.createElement('span', { className: 'haui-breadcrumb__separator', 'aria-hidden': 'true' }, '/'),
@@ -907,7 +937,7 @@ export function StudentProfilePage({
         React.createElement(
           'span',
           { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-          React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'task_alt'),
+          React.createElement(SvgIcon, { name: 'task_alt', size: 18 }),
           toastMessage
         ),
         React.createElement(
@@ -1106,7 +1136,7 @@ export function StudentProfilePage({
                     boxShadow: '0 1px 4px rgba(0, 0, 0, 0.08)'
                   }
                 },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'photo_camera')
+                React.createElement(SvgIcon, { name: 'photo_camera', size: 16 })
               )
             ),
             React.createElement(
@@ -1136,7 +1166,7 @@ export function StudentProfilePage({
                   border: '1px solid var(--color-hairline, #e5e5e5)'
                 }
               },
-              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '14px' } }, 'school'),
+              React.createElement(SvgIcon, { name: 'school', size: 14 }),
               profileData.advisorClass
             ) : null
           ),
@@ -1152,7 +1182,7 @@ export function StudentProfilePage({
               'div',
               { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px' } },
               React.createElement('span', { style: { color: 'var(--color-mid-gray, #737373)', fontWeight: 500 } }, 'Tiến độ hoàn thành hồ sơ'),
-              React.createElement('span', { style: { color: 'var(--color-ink, #0a0a0a)', fontWeight: 600 } }, `${profileCompletion}%`)
+              React.createElement('span', { style: { color: 'var(--color-ink, #0a0a0a)', fontWeight: 600 } }, `${filledProfileFieldCount}/${totalProfileFieldCount} (${profileCompletion}%)`)
             ),
             React.createElement(
               'div',
@@ -1179,7 +1209,7 @@ export function StudentProfilePage({
               ? React.createElement(
                   'p',
                   { style: { fontSize: '12px', color: 'var(--color-mid-gray, #737373)', margin: '4px 0 0', lineHeight: 1.4 } },
-                  'Bổ sung các thông tin còn thiếu để hoàn thiện hồ sơ.'
+                  `Còn thiếu ${totalProfileFieldCount - filledProfileFieldCount} thông tin trong hồ sơ. Bổ sung đầy đủ để hoàn thiện.`
                 )
               : null
           ),
@@ -1211,7 +1241,7 @@ export function StudentProfilePage({
                     color: 'var(--color-mid-gray, #737373)'
                   }
                 },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'domain')
+                React.createElement(SvgIcon, { name: 'domain', size: 18 })
               ),
               React.createElement(
                 'div',
@@ -1240,7 +1270,7 @@ export function StudentProfilePage({
                     color: 'var(--color-mid-gray, #737373)'
                   }
                 },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'mail')
+                React.createElement(SvgIcon, { name: 'mail', size: 18 })
               ),
               React.createElement(
                 'div',
@@ -1269,7 +1299,7 @@ export function StudentProfilePage({
                     color: 'var(--color-mid-gray, #737373)'
                   }
                 },
-                React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' } }, 'verified_user')
+                React.createElement(SvgIcon, { name: 'verified_user', size: 18 })
               ),
               React.createElement(
                 'div',
@@ -1304,7 +1334,7 @@ export function StudentProfilePage({
                 transition: 'background-color 0.15s ease'
               }
             },
-            React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'file_download'),
+            React.createElement(SvgIcon, { name: 'file_download', size: 16 }),
             'Tải bản sơ yếu lý lịch'
           )
         )
@@ -1349,7 +1379,7 @@ export function StudentProfilePage({
             React.createElement(
               'div',
               { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '22px', color: 'var(--color-ink, #0a0a0a)' } }, 'id_card'),
+              React.createElement(SvgIcon, { name: 'id_card', size: 22, style: { color: 'var(--color-ink, #0a0a0a)' } }),
               React.createElement(
                 'div',
                 null,
@@ -1406,7 +1436,7 @@ export function StudentProfilePage({
                     boxSizing: 'border-box'
                   }
                 }),
-                React.createElement('span', { className: 'material-symbols-outlined', style: { position: 'absolute', right: '12px', top: '9px', fontSize: '18px', color: 'var(--color-mid-gray, #737373)' } }, 'lock')
+                React.createElement(SvgIcon, { name: 'lock', size: 18, style: { position: 'absolute', right: '12px', top: '9px', color: 'var(--color-mid-gray, #737373)' } })
               ),
               React.createElement('span', { style: { fontSize: '11px', color: 'var(--color-mid-gray, #737373)' } }, 'Được cấp cố định bởi Phòng Đào tạo HaUI')
             ),
@@ -1506,7 +1536,7 @@ export function StudentProfilePage({
                     boxSizing: 'border-box'
                   }
                 }),
-                React.createElement('span', { className: 'material-symbols-outlined', style: { position: 'absolute', right: '12px', top: '9px', fontSize: '18px', color: 'var(--color-mid-gray, #737373)' } }, 'lock')
+                React.createElement(SvgIcon, { name: 'lock', size: 18, style: { position: 'absolute', right: '12px', top: '9px', color: 'var(--color-mid-gray, #737373)' } })
               ),
               React.createElement('span', { style: { fontSize: '11px', color: 'var(--color-mid-gray, #737373)' } }, 'Dùng để nhận thông báo đào tạo và xác thực')
             ),
@@ -1662,7 +1692,7 @@ export function StudentProfilePage({
                   boxShadow: '0 1px 8px rgba(0, 0, 0, 0.08)'
                 }
               },
-              React.createElement('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' } }, 'save'),
+              React.createElement(SvgIcon, { name: 'save', size: 16 }),
               'Lưu thay đổi'
             )
           )
