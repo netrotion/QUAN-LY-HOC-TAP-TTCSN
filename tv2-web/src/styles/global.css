@@ -1543,53 +1543,103 @@ pre {
    10. Task 2.2a Components: Login, Wizard Stepper, Dropzone & Print CSS
    ========================================================================== */
 
-/* Login Page Layout — matches Stitch prototype */
+/* Login Page Layout — Fullscreen Video + Overlay + Frosted Glass Card */
 .haui-login-container {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
   min-height: 100vh;
-  background-color: var(--color-canvas);
+  width: 100%;
+  padding: 24px 16px;
+  background-color: var(--login-bg-fallback, #0a0a0a);
   font-family: var(--font-sans);
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.haui-login-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--login-bg-fallback, #0a0a0a);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.haui-login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--login-overlay-bg, linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.28) 100%));
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+.haui-login-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--login-card-max-width, 440px);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }
 
 .haui-login-logo-header {
   width: 100%;
-  padding: 40px 16px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  text-align: center;
+}
+
+.haui-login-logo-img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 .haui-login-logo-text {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .haui-login-logo-title {
-  font-size: 30px;
-  font-weight: 600;
-  color: var(--color-ink);
-  letter-spacing: -0.5px;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--login-text-on-video, #ffffff);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
 }
 
 .haui-login-logo-subtitle {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-mid-gray);
+  color: var(--login-text-muted-on-video, rgba(255, 255, 255, 0.92));
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
 }
 
 .haui-login-main {
-  flex: 1;
   width: 100%;
-  max-width: 512px;
-  margin: 0 auto;
-  padding: 32px 16px;
+  max-width: var(--login-card-max-width, 440px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1598,15 +1648,30 @@ pre {
 
 .haui-login-card {
   width: 100%;
-  background-color: var(--color-paper);
-  border-radius: 24px;
-  box-shadow: var(--shadow-sm);
+  background: var(--login-card-bg, rgba(255, 255, 255, 0.30));
+  backdrop-filter: blur(var(--login-blur, 10px)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--login-blur, 10px)) saturate(135%);
+  border: 1px solid var(--login-card-border, rgba(255, 255, 255, 0.54));
+  border-radius: var(--login-card-radius, 22px);
+  box-shadow: var(--login-card-shadow, 0 20px 50px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.65));
   padding: 20px;
+  transform: translate3d(0, 0, 0);
+  contain: layout style;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 480px) {
   .haui-login-card {
-    padding: 32px;
+    padding: 22px 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .haui-login-container {
+    padding: 16px 12px;
+  }
+  .haui-login-card {
+    padding: 18px 16px;
+    border-radius: 18px;
   }
 }
 
@@ -1614,19 +1679,29 @@ pre {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .haui-login-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  background: var(--color-canvas);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-ink);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  font-size: var(--login-label-size, 12px);
+  font-weight: 600;
+  color: var(--login-text-on-glass, #ffffff);
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
+}
+
+.haui-login-badge-hint {
+  font-size: 11px;
+  color: var(--login-muted-on-glass, rgba(255, 255, 255, 0.90));
+  font-weight: 600;
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
 }
 
 .haui-login-badge-dot {
@@ -1634,6 +1709,7 @@ pre {
   height: 8px;
   border-radius: 50%;
   background: var(--color-ember);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 1px 4px rgba(0, 0, 0, 0.45);
   display: inline-block;
   animation: hauiPulseAlert 2s ease-in-out infinite;
 }
@@ -1643,25 +1719,6 @@ pre {
   animation: none;
 }
 
-.haui-login-card-header {
-  margin-bottom: 16px;
-}
-
-.haui-login-card-header h1 {
-  margin: 0;
-  font-size: 30px;
-  line-height: 38px;
-  font-weight: 600;
-  color: var(--color-ink);
-  letter-spacing: -0.5px;
-}
-
-.haui-login-card-header p {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: var(--color-mid-gray);
-}
-
 /* Segmented tab navigation (HeroUI v3 Animated Segmented Control) */
 .haui-login-tabs {
   position: relative;
@@ -1669,9 +1726,10 @@ pre {
   grid-template-columns: repeat(2, 1fr);
   padding: 4px;
   border-radius: var(--heroui-radius-full, 9999px);
-  background: var(--color-canvas);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   gap: 0;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   user-select: none;
 }
 
@@ -1704,13 +1762,14 @@ pre {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
+  min-height: 38px;
+  padding: 8px 14px;
   border-radius: var(--heroui-radius-full, 9999px);
   border: none;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--login-body-size, 14px);
   font-weight: 500;
-  color: var(--color-mid-gray);
+  color: var(--login-muted-on-card, #52525b);
   cursor: pointer;
   transition: color 200ms ease;
   text-align: center;
@@ -1719,6 +1778,23 @@ pre {
 
 .haui-login-tab:hover {
   color: var(--color-ink);
+}
+
+.haui-login-tab:focus-visible,
+.haui-login-input-toggle:focus-visible,
+.haui-login-submit:focus-visible,
+.haui-login-switch-btn:focus-visible,
+.haui-login-demo-btn:focus-visible,
+.haui-login-checkbox input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--login-focus-ring, #2563eb);
+  outline-offset: 2px;
+}
+
+.haui-login-footer-links a:focus-visible,
+.haui-login-checkbox a:focus-visible {
+  outline: 2px solid var(--login-focus-ring, #2563eb);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .haui-login-tab--active {
@@ -1749,79 +1825,122 @@ pre {
 .haui-login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 11px;
 }
 
 .haui-login-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .haui-login-field-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
+}
+
+.haui-login-field-grid--cohort {
+  grid-template-columns: minmax(146px, 0.42fr) minmax(0, 0.58fr);
 }
 
 @media (max-width: 480px) {
-  .haui-login-field-grid { grid-template-columns: 1fr; }
+  .haui-login-field-grid,
+  .haui-login-field-grid--cohort {
+    grid-template-columns: 1fr;
+  }
 }
 
 .haui-login-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
-  font-weight: 500;
+  gap: 8px;
+  font-size: var(--login-label-size, 12px);
+  font-weight: 600;
   letter-spacing: 0.01em;
-  color: var(--color-ink);
+  color: var(--login-text-on-glass, #ffffff);
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
 }
 
 .haui-login-label-hint {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--color-mid-gray);
+  font-size: var(--login-label-size, 12px);
+  font-weight: 500;
+  color: var(--login-muted-on-glass, rgba(255, 255, 255, 0.90));
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
 }
 
 .haui-login-required {
-  color: var(--color-ember);
+  color: var(--login-required-color, #fecaca);
 }
 
 .haui-login-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .haui-login-input-icon {
   position: absolute;
-  left: 14px;
-  color: var(--color-mid-gray);
-  font-size: 20px !important;
+  left: 13px;
+  z-index: 2;
+  color: var(--login-input-placeholder, #52525b);
+  font-size: 18px !important;
   pointer-events: none;
 }
 
 .haui-login-input {
   width: 100%;
-  padding: 10px 16px 10px 44px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 14px 9px 40px;
   border-radius: var(--heroui-radius-full, 9999px);
-  background: var(--field-background, var(--color-surface-alt));
-  border: 1px solid var(--color-hairline);
-  font-size: 14px;
+  background: var(--login-input-bg, rgba(255, 255, 255, 0.94));
+  border: 1px solid var(--login-input-border, rgba(255, 255, 255, 0.92));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  font-size: var(--login-body-size, 14px);
   color: var(--color-ink);
   outline: none;
   transition: all var(--transition-fast, 150ms);
 }
 
-.haui-login-input::placeholder {
-  color: var(--color-mid-gray);
+.haui-login-select-trigger:focus,
+.haui-login-select-trigger:focus-visible {
+  background-color: var(--color-paper) !important;
+  border-color: var(--login-focus-ring, #2563eb) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22) !important;
+  outline: none;
 }
 
-.haui-login-input:focus {
+.haui-login-select-trigger.haui-login-input--invalid:focus,
+.haui-login-select-trigger.haui-login-input--invalid:focus-visible {
+  border-color: var(--color-error, #ba1a1a) !important;
+  box-shadow: 0 0 0 3px rgba(186, 26, 26, 0.18) !important;
+}
+
+.haui-login-input::placeholder {
+  color: var(--login-input-placeholder, #52525b);
+  opacity: 0.9;
+}
+
+.haui-login-input:focus,
+.haui-login-input:focus-visible {
   background: var(--color-paper);
-  border-color: var(--heroui-focus, #0052cc);
-  box-shadow: 0 0 0 3px oklch(0.6204 0.195 253.83 / 0.15);
+  border-color: var(--login-focus-ring, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+.haui-login-input--invalid {
+  border-color: var(--color-error, #ba1a1a);
+  background: #fff5f5;
+}
+
+.haui-login-input--invalid:focus,
+.haui-login-input--invalid:focus-visible {
+  border-color: var(--color-error, #ba1a1a);
+  box-shadow: 0 0 0 3px rgba(186, 26, 26, 0.18);
 }
 
 .haui-login-input--flat {
@@ -1830,7 +1949,7 @@ pre {
 }
 
 .haui-login-input--password {
-  padding-right: 44px;
+  padding-right: 40px;
 }
 
 /* Ẩn con mắt mặc định của trình duyệt Edge / IE / Webkit để tránh bị trùng 2 con mắt */
@@ -1898,23 +2017,28 @@ input::-ms-clear,
 
 .haui-login-field-error {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--color-error);
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--login-error-size, 12px);
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--login-error-color, #991b1b);
+  background: var(--login-error-bg, rgba(255, 241, 242, 0.88));
+  border-radius: 10px;
   margin: 2px 0 0;
+  padding: 5px 10px;
 }
 
 .haui-login-options {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .haui-login-checkbox {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   cursor: pointer;
   user-select: none;
@@ -1924,16 +2048,28 @@ input::-ms-clear,
   accent-color: var(--color-ink);
   width: 16px;
   height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
 }
 
 .haui-login-checkbox span {
-  font-size: 14px;
-  color: var(--color-mid-gray);
-  transition: color 150ms;
+  font-size: var(--login-body-size, 14px);
+  font-weight: 500;
+  color: var(--login-text-on-glass, #ffffff);
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
+  transition: opacity 150ms;
 }
 
 .haui-login-checkbox:hover span {
-  color: var(--color-ink);
+  color: var(--login-text-on-glass, #ffffff);
+  opacity: 0.92;
+}
+
+.haui-login-checkbox-link {
+  color: var(--login-text-on-glass, #ffffff);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .haui-login-forgot-link {
@@ -1973,13 +2109,14 @@ input::-ms-clear,
 
 .haui-login-submit {
   width: 100%;
+  min-height: 44px;
   padding: 12px 18px;
   border-radius: var(--heroui-radius-full, 9999px);
   border: none;
   background: var(--color-ink);
   color: var(--color-paper);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--login-body-size, 14px);
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -2006,26 +2143,30 @@ input::-ms-clear,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding-top: 10px;
+  padding-top: 8px;
   font-size: 13px;
-  color: var(--color-mid-gray);
+  font-weight: 500;
+  color: var(--login-muted-on-glass, rgba(255, 255, 255, 0.90));
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
 }
 
 .haui-login-switch-btn {
   background: none;
   border: none;
-  padding: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-ink);
+  color: var(--login-text-on-glass, #ffffff);
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
-  transition: color 150ms ease, transform 150ms ease;
+  transition: opacity 150ms ease, transform 150ms ease;
 }
 
 .haui-login-switch-btn:hover {
-  color: var(--heroui-primary, #0052cc);
+  color: #e0f2fe;
   transform: translateY(-1px);
 }
 
@@ -2051,15 +2192,17 @@ input::-ms-clear,
   background: none;
   border: none;
   font-size: 13px;
-  color: var(--color-mid-gray);
+  font-weight: 500;
+  color: var(--login-muted-on-glass, rgba(255, 255, 255, 0.90));
+  text-shadow: var(--login-shadow-on-glass, 0 1px 6px rgba(0, 0, 0, 0.72));
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 6px 10px;
   border-radius: 9999px;
   transition: color 150ms;
 }
 
 .haui-login-demo-btn:hover {
-  color: var(--color-ink);
+  color: var(--login-text-on-glass, #ffffff);
 }
 
 .haui-login-info-note {
@@ -2175,7 +2318,7 @@ input::-ms-clear,
 
 .haui-login-footer {
   width: 100%;
-  padding: 20px 16px 40px;
+  padding: 4px 16px 8px;
   text-align: center;
 }
 
@@ -2184,23 +2327,34 @@ input::-ms-clear,
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .haui-login-footer-links a {
   font-size: 12px;
-  color: var(--color-mid-gray);
+  color: var(--login-text-muted-on-video, rgba(255, 255, 255, 0.92));
   text-decoration: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
   transition: color 150ms;
 }
 
 .haui-login-footer-links a:hover {
-  color: var(--color-ink);
+  color: var(--login-text-on-video, #ffffff);
 }
 
 .haui-login-footer-links span {
   font-size: 12px;
-  color: var(--color-mid-gray);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haui-login-badge-dot,
+  .haui-login-tab-pane,
+  .haui-login-eye-icon,
+  .haui-login-tab-indicator {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .haui-spinner-small {
@@ -2552,20 +2706,12 @@ input::-ms-clear,
   transform: scale(0.98);
 }
 
-/* Material Symbols Outlined Font Support */
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined', system-ui, -apple-system, sans-serif !important;
-  font-weight: normal;
-  font-style: normal;
+/* Inline SVG Icon Support */
+.haui-svg-icon {
   display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
   line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'liga';
 }
 
 /* ==========================================================================
@@ -3458,7 +3604,6 @@ select.haui-select:focus {
   .haui-dashboard-credit-total { flex-wrap: wrap; }
 }
 
-.haui-login-card-header,
 .haui-login-form,
 .haui-login-forgot-request,
 .haui-login-forgot-success {
@@ -3472,11 +3617,6 @@ select.haui-select:focus {
 .haui-login-tab:focus-visible {
   outline: 2px solid var(--heroui-focus, var(--color-border-focus));
   outline-offset: 2px;
-}
-
-.haui-login-main {
-  justify-content: flex-start;
-  padding-top: clamp(32px, 7vh, 80px);
 }
 
 [id^='section-'] {

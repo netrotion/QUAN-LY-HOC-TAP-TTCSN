@@ -11,7 +11,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@haui/planner-ui': path.resolve(__dirname, '../tv3-planner-ui/src/index.js'),
-      '@haui/logo': path.resolve(__dirname, '../tv3-planner-ui/design/prototype/logo/logo.png')
+      '@haui/logo': path.resolve(__dirname, '../tv3-planner-ui/design/prototype/logo/logo.png'),
+      '@haui/login-video': path.resolve(__dirname, '../tv3-planner-ui/design/prototype/login/video/login-bg-60fps.mp4'),
+      '@haui/login-poster': path.resolve(__dirname, '../tv3-planner-ui/design/prototype/login/video/login-bg-poster.webp')
     }
   },
   server: {
