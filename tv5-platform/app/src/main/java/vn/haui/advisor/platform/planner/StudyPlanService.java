@@ -53,7 +53,7 @@ public class StudyPlanService {
     private static final int MAX_TEXT = 255;
     private static final int MAX_CREDITS = 30;
     private static final int MAX_RETAKES = 50;
-    private static final Pattern SEMESTER = Pattern.compile("^[0-9]{4}_(1|2|SUMMER)$");
+    private static final Pattern SEMESTER = Pattern.compile("^[0-9]{4}_(1|SPRING|2|SUMMER)$");
     /** Trạng thái có kết quả thẩm định được ghi lại; ARCHIVED/COMPLETED là lịch sử, chỉ trả kết quả. */
     private static final Set<StudyPlanStatus> CHECKABLE = EnumSet.of(StudyPlanStatus.DRAFT, StudyPlanStatus.VALIDATED,
             StudyPlanStatus.ACTIVE);
@@ -114,7 +114,7 @@ public class StudyPlanService {
         checkTargets(request.getTargetCpa(), request.getTargetGraduationSemester(), request.getMaxCreditsPerSemester());
         String targetSemester = isBlank(request.getTargetGraduationSemester()) ? null : request.getTargetGraduationSemester().trim();
         if (targetSemester != null && !SEMESTER.matcher(targetSemester).matches()) {
-            throw ApiException.badRequest("targetGraduationSemester theo dạng yyyy_1, yyyy_2 hoặc yyyy_SUMMER.");
+            throw ApiException.badRequest("targetGraduationSemester theo dạng yyyy_1, yyyy_SPRING, yyyy_2 hoặc yyyy_SUMMER.");
         }
         List<String> retakes = checkRetakes(request.getSelectedRetakeCourseCodes());
         tools.requireReal(AcademicCapability.GENERATE_STUDY_PLAN);
@@ -305,7 +305,7 @@ public class StudyPlanService {
         }
         String semester = request.getCompletedSemester().trim();
         if (!SEMESTER.matcher(semester).matches()) {
-            throw ApiException.badRequest("completedSemester theo dạng yyyy_1, yyyy_2 hoặc yyyy_SUMMER.");
+            throw ApiException.badRequest("completedSemester theo dạng yyyy_1, yyyy_SPRING, yyyy_2 hoặc yyyy_SUMMER.");
         }
         String studentId = context.getStudentId();
         PlanRow plan = find(studentId, request.getPlanId().trim());

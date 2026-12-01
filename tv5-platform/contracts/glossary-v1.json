@@ -510,7 +510,7 @@
     },
     "semesterCode": {
       "type": "string",
-      "meaning": "Mã học kỳ <năm>_<1|2|SUMMER>"
+      "meaning": "Mã học kỳ <năm>_<1|SPRING|2|SUMMER>"
     },
     "semesterName": {
       "type": "string",

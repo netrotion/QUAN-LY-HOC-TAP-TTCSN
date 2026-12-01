@@ -303,8 +303,9 @@ public class DefaultAcademicFacade implements AcademicFacade {
         if (request != null && request.getSemesters() != null) {
             for (PlannedSemesterItem sem : request.getSemesters()) {
                 int credits = sem.getTotalCredits() != null ? sem.getTotalCredits() : 0;
-                boolean isSummer = sem.getSemesterCode() != null && sem.getSemesterCode().toUpperCase().contains("SUMMER");
-                List<String> limitErrors = RuleEvaluator.validateCreditLimits(credits, isSummer, false, isWarning);
+                String upperSemCode = sem.getSemesterCode() != null ? sem.getSemesterCode().toUpperCase() : "";
+                boolean isAuxiliarySemester = upperSemCode.contains("SUMMER") || upperSemCode.contains("SPRING");
+                List<String> limitErrors = RuleEvaluator.validateCreditLimits(credits, isAuxiliarySemester, false, isWarning);
                 violations.addAll(limitErrors);
 
                 if (sem.getCourses() == null || sem.getCourses().isEmpty()) {

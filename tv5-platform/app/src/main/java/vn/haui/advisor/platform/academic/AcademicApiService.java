@@ -42,7 +42,7 @@ public class AcademicApiService {
     private static final int MAX_SIMULATED_COURSES = 30;
     private static final int MAX_SUGGESTIONS = 50;
     private static final BigDecimal MAX_POINTS = new BigDecimal("4");
-    private static final Pattern SEMESTER = Pattern.compile("^[0-9]{4}_(1|2|SUMMER)$");
+    private static final Pattern SEMESTER = Pattern.compile("^[0-9]{4}_(1|SPRING|2|SUMMER)$");
 
     private final AcademicFacade academicFacade;
     private final AcademicToolGate tools;

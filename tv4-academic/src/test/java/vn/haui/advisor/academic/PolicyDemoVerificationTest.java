@@ -29,7 +29,7 @@ public class PolicyDemoVerificationTest {
         // 2. Credit limits
         assertThat(policy.getCreditLimits().getStatus()).isEqualTo("DEMO_UNVERIFIED");
         assertThat(policy.getCreditLimits().getMinCreditsMainSemester()).isEqualTo(10);
-        assertThat(policy.getCreditLimits().getMaxCreditsMainSemester()).isEqualTo(24);
+        assertThat(policy.getCreditLimits().getMaxCreditsMainSemester()).isEqualTo(30);
         assertThat(policy.getCreditLimits().getMaxCreditsSummerSemester()).isEqualTo(12);
 
         // 3. Academic risk thresholds

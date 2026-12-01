@@ -21,11 +21,11 @@
   "creditLimits": {
     "status": "DEMO_UNVERIFIED",
     "minCreditsMainSemester": 10,
-    "maxCreditsMainSemester": 24,
+    "maxCreditsMainSemester": 30,
     "maxCreditsSummerSemester": 12,
     "maxCreditsWarningSemester": 14,
     "minCreditsGraduationSemester": 1,
-    "rationale": "BR-03: Kỳ chính tối thiểu 10 TC (trừ kỳ cuối). BR-04: Kỳ chính tối đa 24 TC, kỳ hè tối đa 12 TC. Sinh viên bị cảnh báo học tập chỉ được đăng ký tối đa 14 TC (REG-HAUI-02)."
+    "rationale": "BR-03: Kỳ chính tối thiểu 10 TC (trừ kỳ cuối). BR-04: Kỳ chính tối đa 30 TC, kỳ phụ (xuân/hè) tối đa 12 TC. Sinh viên bị cảnh báo học tập chỉ được đăng ký tối đa 14 TC (REG-HAUI-02)."
   },
   "academicRiskThresholds": {
     "status": "DEMO_UNVERIFIED",

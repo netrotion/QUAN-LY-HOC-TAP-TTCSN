@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  */
 public final class ImportRowValidator {
 
-    private static final Pattern SEMESTER = Pattern.compile("^[0-9]{4}_(1|2|SUMMER)$");
+    private static final Pattern SEMESTER = Pattern.compile("^[0-9]{4}_(1|SPRING|2|SUMMER)$");
     private static final BigDecimal LOW_CONFIDENCE = new BigDecimal("0.80");
 
     private ImportRowValidator() {

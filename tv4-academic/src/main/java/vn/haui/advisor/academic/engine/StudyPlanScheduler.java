@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * 3. Allocation (Phân bổ theo kỳ):
  *    - Xử lý Corequisite Bundle: Môn song hành phải được xếp cùng kỳ nếu chưa đạt.
  *      Nếu bundle vượt quá trần tín chỉ còn lại, hoãn cả bundle sang kỳ sau.
- *    - Trần/Sàn tín chỉ: Cảnh báo học tập max 14 TC (REG-HAUI-02), Kỳ hè max 12 TC, Học vượt max 24 TC (BR-04).
+ *    - Trần/Sàn tín chỉ: Cảnh báo học tập max 14 TC (REG-HAUI-02), Kỳ phụ max 12 TC, Học vượt max 30 TC (BR-04).
  *    - Chained Prerequisites: Giả định môn kỳ trước đạt để mở khóa môn kỳ sau.
  *
  * 4. Final Validation (Kiểm tra chéo hậu kỳ):
@@ -95,7 +95,7 @@ public class StudyPlanScheduler {
             mainSemesterCreditCap = 14;
             planWarnings.add("Sinh viên đang bị cảnh báo học tập: Áp dụng ràng buộc cứng tối đa 14 tín chỉ/kỳ (REG-HAUI-02)");
         } else if (requestedMaxCredits != null) {
-            mainSemesterCreditCap = Math.min(24, Math.max(10, requestedMaxCredits));
+            mainSemesterCreditCap = Math.min(30, Math.max(10, requestedMaxCredits));
         }
 
         // Bản đồ lịch sử học tập
@@ -139,38 +139,45 @@ public class StudyPlanScheduler {
         // Đếm số môn phụ thuộc (Unblock count)
         Map<String, Integer> unblockCounts = calculateUnblockCounts();
 
-        // Chuẩn bị danh sách học kỳ cần lập lịch
+        // Khi bật kỳ phụ (mặc định trên UI kế hoạch học tập): lập lộ trình gọn gồm Kỳ phụ tiếp theo và Kỳ chính tiếp theo.
         List<SemesterSpec> semesterSpecs = new ArrayList<>();
         int startSemNumber = profile != null && profile.getCurrentSemester() != null ? profile.getCurrentSemester() + 1 : 4;
-
-        semesterSpecs.add(new SemesterSpec(
-                "2025_1",
-                "Học kỳ 1 (2025-2026)",
-                false,
-                mainSemesterCreditCap,
-                10,
-                startSemNumber
-        ));
 
         if (includeSummer) {
             semesterSpecs.add(new SemesterSpec(
                     "2025_SUMMER",
-                    "Học kỳ hè (2025-2026)",
+                    "Kỳ phụ tiếp theo",
                     true,
                     12,
                     0,
                     startSemNumber
             ));
+            semesterSpecs.add(new SemesterSpec(
+                    "2026_1",
+                    "Kỳ chính tiếp theo",
+                    false,
+                    mainSemesterCreditCap,
+                    10,
+                    startSemNumber
+            ));
+        } else {
+            semesterSpecs.add(new SemesterSpec(
+                    "2025_1",
+                    "Học kỳ 1 (2025-2026)",
+                    false,
+                    mainSemesterCreditCap,
+                    10,
+                    startSemNumber
+            ));
+            semesterSpecs.add(new SemesterSpec(
+                    "2025_2",
+                    "Học kỳ 2 (2025-2026)",
+                    false,
+                    mainSemesterCreditCap,
+                    10,
+                    startSemNumber + 1
+            ));
         }
-
-        semesterSpecs.add(new SemesterSpec(
-                "2025_2",
-                "Học kỳ 2 (2025-2026)",
-                false,
-                mainSemesterCreditCap,
-                10,
-                startSemNumber + (includeSummer ? 0 : 1)
-        ));
 
         List<PlannedSemesterItem> plannedSemesters = new ArrayList<>();
         Set<String> scheduledInPlan = new HashSet<>();

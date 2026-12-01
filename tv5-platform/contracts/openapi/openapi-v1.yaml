@@ -1368,7 +1368,7 @@ components:
         targetSemester:
           type: string
           description: "Học kỳ dự định đăng ký."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
           nullable: true
         dataRevision:
@@ -1476,7 +1476,7 @@ components:
         semesterCode:
           type: string
           description: "Mã học kỳ <năm bắt đầu>_<1|2|SUMMER>."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
         semesterName:
           type: string
@@ -1536,7 +1536,7 @@ components:
         targetGraduationSemester:
           type: string
           description: "Học kỳ muốn tốt nghiệp."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
           nullable: true
         targetCpa:
@@ -1720,7 +1720,7 @@ components:
         targetGraduationSemester:
           type: string
           description: "Học kỳ muốn tốt nghiệp."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
           nullable: true
         maxCreditsPerSemester:
@@ -1902,7 +1902,7 @@ components:
         targetGraduationSemester:
           type: string
           description: "Học kỳ muốn tốt nghiệp."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
           nullable: true
         maxCreditsPerSemester:
@@ -1975,7 +1975,7 @@ components:
         completedSemester:
           type: string
           description: "Học kỳ vừa có kết quả."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
         planVersion:
           type: integer
@@ -2214,7 +2214,7 @@ components:
         targetGraduationSemester:
           type: string
           description: "Học kỳ muốn tốt nghiệp."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
           nullable: true
         dataRevision:
@@ -2995,7 +2995,7 @@ components:
         semesterCode:
           type: string
           description: "Học kỳ học."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
         attemptNumber:
           type: integer
@@ -3090,7 +3090,7 @@ components:
         semesterCode:
           type: string
           description: "Học kỳ học."
-          pattern: "^[0-9]{4}_(1|2|SUMMER)$"
+          pattern: "^[0-9]{4}_(1|SPRING|2|SUMMER)$"
           example: "2026_1"
           nullable: true
         score10:

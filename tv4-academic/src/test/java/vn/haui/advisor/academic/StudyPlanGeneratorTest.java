@@ -67,17 +67,17 @@ public class StudyPlanGeneratorTest {
     }
 
     @Test
-    @DisplayName("Case 3: Học vượt (Accelerated) cho phép đăng ký lên tới 24 TC ở kỳ chính")
+    @DisplayName("Case 3: Học vượt (Accelerated) cho phép đăng ký lên tới 30 TC ở kỳ chính")
     void testAcceleratedPlanGeneration() {
         GenerateStudyPlanRequest req = new GenerateStudyPlanRequest(
-                "2024604757", "2026_2", new BigDecimal("3.60"), 24, false, "rev-ktpm-v1"
+                "2024604757", "2026_2", new BigDecimal("3.60"), 30, false, "rev-ktpm-v1"
         );
         GenerateStudyPlanResponse res = academicFacade.generateStudyPlan(req);
 
         assertThat(res).isNotNull();
         PlannedSemesterItem mainSem = res.getSemesters().get(0);
         assertThat(mainSem.getTotalCredits()).isGreaterThan(14);
-        assertThat(mainSem.getTotalCredits()).isLessThanOrEqualTo(24);
+        assertThat(mainSem.getTotalCredits()).isLessThanOrEqualTo(30);
     }
 
     @Test
@@ -96,6 +96,15 @@ public class StudyPlanGeneratorTest {
 
         assertThat(summerSem).isNotNull();
         assertThat(summerSem.getTotalCredits()).isLessThanOrEqualTo(12);
+        List<String> codes = res.getSemesters().stream().map(PlannedSemesterItem::getSemesterCode).toList();
+        List<String> names = res.getSemesters().stream().map(PlannedSemesterItem::getSemesterName).toList();
+        assertThat(codes).containsExactly("2025_SUMMER", "2026_1");
+        assertThat(names).containsExactly("Kỳ phụ tiếp theo", "Kỳ chính tiếp theo");
+        for (PlannedSemesterItem sem : res.getSemesters()) {
+            if (sem.getSemesterCode().contains("SPRING") || sem.getSemesterCode().contains("SUMMER")) {
+                assertThat(sem.getTotalCredits()).isLessThanOrEqualTo(12);
+            }
+        }
     }
 
     @Test

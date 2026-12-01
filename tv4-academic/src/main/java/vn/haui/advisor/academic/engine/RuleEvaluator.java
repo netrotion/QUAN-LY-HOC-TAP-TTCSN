@@ -228,12 +228,12 @@ public final class RuleEvaluator {
             violations.add("Tổng số tín chỉ học kỳ (" + credits + " TC) nhỏ hơn hạn mức tối thiểu theo quy chế (10 TC)");
         }
 
-        if (!isSummer && credits > 24) {
-            violations.add("Tổng số tín chỉ học kỳ (" + credits + " TC) vượt quá hạn mức tối đa cho phép (24 TC)");
+        if (!isSummer && credits > 30) {
+            violations.add("Tổng số tín chỉ học kỳ (" + credits + " TC) vượt quá hạn mức tối đa cho phép (30 TC)");
         }
 
         if (isSummer && credits > 12) {
-            violations.add("Học kỳ hè chỉ được phép đăng ký tối đa 12 tín chỉ (hiện tại: " + credits + " TC)");
+            violations.add("Học kỳ phụ (xuân/hè) chỉ được phép đăng ký tối đa 12 tín chỉ (hiện tại: " + credits + " TC)");
         }
 
         return violations;

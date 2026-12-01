@@ -214,17 +214,17 @@ class AcademicSpecV1Test {
         }
 
         @Test
-        @DisplayName("3.3 Kịch bản học vượt: Cho phép đăng ký lên tới 24 TC ở kỳ chính cho sinh viên bình thường")
+        @DisplayName("3.3 Kịch bản học vượt: Cho phép đăng ký lên tới 30 TC ở kỳ chính cho sinh viên bình thường")
         void testGenerateStudyPlan_AcceleratedPlan_UpTo24Credits() {
             GenerateStudyPlanRequest req = new GenerateStudyPlanRequest(
-                    "2024604757", "2026_2", new BigDecimal("3.60"), 24, false, "rev-ktpm-v1"
+                    "2024604757", "2026_2", new BigDecimal("3.60"), 30, false, "rev-ktpm-v1"
             );
             GenerateStudyPlanResponse res = academicFacade.generateStudyPlan(req);
 
             assertThat(res).isNotNull();
             PlannedSemesterItem mainSem = res.getSemesters().get(0);
             assertThat(mainSem.getTotalCredits()).isGreaterThan(14);
-            assertThat(mainSem.getTotalCredits()).isLessThanOrEqualTo(24);
+            assertThat(mainSem.getTotalCredits()).isLessThanOrEqualTo(30);
         }
 
         @Test
@@ -279,14 +279,14 @@ class AcademicSpecV1Test {
         }
 
         @Test
-        @DisplayName("4.2 Vi phạm trần: Kỳ chính vượt quá 24 TC -> Không hợp lệ")
+        @DisplayName("4.2 Vi phạm trần: Kỳ chính vượt quá 30 TC -> Không hợp lệ")
         void testValidateStudyPlan_ViolatesMaxCreditCap() {
-            PlannedSemesterItem sem = new PlannedSemesterItem("2025_1", "Học kỳ 1", Collections.emptyList(), 26, new BigDecimal("3.00"));
+            PlannedSemesterItem sem = new PlannedSemesterItem("2025_1", "Học kỳ 1", Collections.emptyList(), 32, new BigDecimal("3.00"));
             ValidateStudyPlanRequest req = new ValidateStudyPlanRequest("p-2", "2024604757", List.of(sem), 1, "rev-ktpm-v1");
             ValidateStudyPlanResponse res = academicFacade.validateStudyPlan(req);
 
             assertThat(res.isValid()).isFalse();
-            assertThat(res.getViolations()).anyMatch(v -> v.contains("24 TC"));
+            assertThat(res.getViolations()).anyMatch(v -> v.contains("30 TC"));
         }
 
         @Test
