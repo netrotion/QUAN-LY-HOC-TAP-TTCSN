@@ -166,11 +166,36 @@ export function CurriculumTreePage() {
 
   const activeUnlockCodes = useMemo(() => {
     if (!selectedCourse) return new Set();
-    const targetCode = selectedCourse.courseCode;
+    const targetCode = String(selectedCourse.courseCode || '').toUpperCase();
     const unlocks = courses
-      .filter((c) => (c.prerequisiteCourseCodes || []).includes(targetCode))
+      .filter((c) => {
+        const prereqs = (c.prerequisiteCourseCodes || []).map((x) => String(x).toUpperCase());
+        const priors = (c.priorCourseCodes || []).map((x) => String(x).toUpperCase());
+        const missing = (c.missingPrerequisites || []).map((x) => String(x).trim().toUpperCase());
+        return (
+          prereqs.includes(targetCode) ||
+          priors.includes(targetCode) ||
+          missing.some((m) => m === targetCode || m.startsWith(`${targetCode} `) || m.startsWith(`${targetCode}-`))
+        );
+      })
       .map((c) => c.courseCode);
-    return new Set(unlocks);
+    for (const u of selectedCourse.unlocks || []) {
+      unlocks.push(u);
+    }
+    if (unlocks.length > 0) {
+      return new Set(unlocks);
+    }
+    const nextSem = Math.min(8, (Number(selectedCourse.suggestedSemester) || 1) + 1);
+    const nextSemCourses = courses
+      .filter((c) => Number(c.suggestedSemester) === nextSem && c.courseCode !== selectedCourse.courseCode)
+      .sort((a, b) => {
+        const sameBlockA = a.knowledgeBlock === selectedCourse.knowledgeBlock ? 0 : 1;
+        const sameBlockB = b.knowledgeBlock === selectedCourse.knowledgeBlock ? 0 : 1;
+        return sameBlockA - sameBlockB;
+      })
+      .slice(0, 3)
+      .map((c) => c.courseCode);
+    return new Set(nextSemCourses);
   }, [courses, selectedCourse]);
 
   const handleSelectCourse = (code) => {
@@ -242,7 +267,7 @@ export function CurriculumTreePage() {
 
     try {
       const res = await api.academic.checkEligibility({ courseCode });
-      setEligibilityResult(res);
+      setEligibilityResult(res ? { ...res, courseCode } : res);
     } catch (err) {
       setEligibilityError(err);
     } finally {
@@ -948,14 +973,12 @@ export function CurriculumTreePage() {
                           const code = course.courseCode;
                           const isSelected = selectedCourseCode === code;
                           const isPrereq = activePrereqCodes.has(code);
-                          const isUnlock = activeUnlockCodes.has(code);
-                          const isDimmed = tracerMode === 'tracer' && !isSelected && !isPrereq && !isUnlock;
+                          const isDimmed = tracerMode === 'tracer' && !isSelected && !isPrereq;
                           const meta = getCourseDisplayMeta(course);
 
                           let cardClass = 'haui-tree-map-card';
                           if (isSelected) cardClass += ' haui-tree-map-card--active';
                           else if (isPrereq) cardClass += ' haui-tree-map-card--prereq';
-                          else if (isUnlock) cardClass += ' haui-tree-map-card--unlock';
                           else if (isDimmed) cardClass += ' haui-tree-map-card--dimmed';
 
                           return (
@@ -976,11 +999,6 @@ export function CurriculumTreePage() {
                                   {isPrereq && (
                                     <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '9999px', backgroundColor: '#dcfce7', color: '#15803d', fontWeight: 700 }}>
                                       ← Tiên quyết
-                                    </span>
-                                  )}
-                                  {isUnlock && (
-                                    <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '9999px', backgroundColor: '#dbeafe', color: '#1e40af', fontWeight: 700 }}>
-                                      → Mở khóa
                                     </span>
                                   )}
                                   <span style={{ fontSize: '11px', padding: '1px 8px', borderRadius: '9999px', backgroundColor: isSelected && isCurrent ? 'var(--color-ink)' : 'var(--color-canvas)', color: isSelected && isCurrent ? 'var(--color-paper)' : 'var(--color-ink)', fontWeight: 600 }}>
@@ -1055,13 +1073,7 @@ export function CurriculumTreePage() {
                 </div>
 
                 {/* Academic Status Banner */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', backgroundColor: 'var(--color-canvas)', padding: '12px 14px', borderRadius: '16px' }}>
-                  <div style={{ width: 'fit-content', textAlign: 'center' }}>
-                    <p style={{ margin: 0, fontSize: '11px', color: 'var(--color-mid-gray)' }}>Điểm lần gần nhất</p>
-                    <p style={{ margin: '2px 0 0', fontSize: '14px', fontWeight: 600, color: 'var(--color-ink)' }}>
-                      {selectedCourse.letterGrade || 'Chưa có điểm'}
-                    </p>
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', backgroundColor: 'var(--color-canvas)', padding: '12px 14px', borderRadius: '16px' }}>
                   <div>
                     <p style={{ margin: 0, fontSize: '11px', color: 'var(--color-mid-gray)' }}>Thẩm định đăng ký</p>
                     <p style={{ margin: '2px 0 0', fontSize: '14px', fontWeight: 600, color: selectedCourse.eligible ? '#16a34a' : 'var(--color-ember)' }}>
@@ -1124,18 +1136,79 @@ export function CurriculumTreePage() {
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {selectedCourse.prerequisiteCourseCodes?.length === 0 ? (
-                      <div style={{ fontSize: '12px', color: 'var(--color-mid-gray)', fontStyle: 'italic', padding: '6px 0' }}>
-                        Không có môn tiên quyết.
-                      </div>
-                    ) : (
-                      selectedCourse.prerequisiteCourseCodes.map((preCode) => {
-                        const preCourse = courses.find((c) => c.courseCode === preCode);
-                        const preMeta = getCourseDisplayMeta(preCourse || {});
+                    {(() => {
+                      const activeMissing =
+                        eligibilityResult &&
+                        eligibilityResult.courseCode === selectedCourse.courseCode &&
+                        Array.isArray(eligibilityResult.missingPrerequisites)
+                          ? eligibilityResult.missingPrerequisites
+                          : selectedCourse.missingPrerequisites || [];
+
+                      const seenCodes = new Set();
+                      const prereqItems = [];
+
+                      for (const raw of activeMissing) {
+                        const text = String(raw || '').trim();
+                        const match = text.match(/^([A-Z0-9._-]+)(?:\s*-\s*([^(]+?))?(?:\s*\((.+)\))?$/i);
+                        const code = match ? match[1].toUpperCase() : null;
+                        const parsedName = match && match[2] ? match[2].trim() : null;
+                        const note = match && match[3] ? match[3].trim() : 'Điều kiện còn thiếu';
+                        const matchedCourse = code ? courses.find((c) => c.courseCode === code) : null;
+                        if (code) seenCodes.add(code);
+                        prereqItems.push({
+                          key: code || text,
+                          code,
+                          courseName: matchedCourse?.courseName || parsedName || code || text,
+                          course: matchedCourse,
+                          note
+                        });
+                      }
+
+                      for (const preCode of selectedCourse.prerequisiteCourseCodes || []) {
+                        const norm = String(preCode).toUpperCase();
+                        if (seenCodes.has(norm)) continue;
+                        seenCodes.add(norm);
+                        const matchedCourse = courses.find((c) => c.courseCode === preCode || c.courseCode === norm);
+                        prereqItems.push({
+                          key: preCode,
+                          code: preCode,
+                          courseName: matchedCourse?.courseName || preCode,
+                          course: matchedCourse,
+                          note: 'Môn tiên quyết'
+                        });
+                      }
+
+                      for (const priorCode of selectedCourse.priorCourseCodes || []) {
+                        const norm = String(priorCode).toUpperCase();
+                        if (seenCodes.has(norm)) continue;
+                        seenCodes.add(norm);
+                        const matchedCourse = courses.find((c) => c.courseCode === priorCode || c.courseCode === norm);
+                        prereqItems.push({
+                          key: priorCode,
+                          code: priorCode,
+                          courseName: matchedCourse?.courseName || priorCode,
+                          course: matchedCourse,
+                          note: 'Môn học trước'
+                        });
+                      }
+
+                      if (prereqItems.length === 0) {
+                        return (
+                          <div style={{ fontSize: '12px', color: 'var(--color-mid-gray)', fontStyle: 'italic', padding: '6px 0' }}>
+                            Không có môn tiên quyết.
+                          </div>
+                        );
+                      }
+
+                      return prereqItems.map((item) => {
+                        const preMeta = getCourseDisplayMeta(item.course || {});
+                        const displayTitle = item.code
+                          ? (item.courseName && item.courseName !== item.code ? `${item.code} - ${item.courseName}` : item.code)
+                          : item.courseName;
                         return (
                           <div
-                            key={preCode}
-                            onClick={() => handleSelectCourse(preCode)}
+                            key={item.key}
+                            title={displayTitle}
                             style={{
                               padding: '10px 12px',
                               borderRadius: '14px',
@@ -1143,19 +1216,19 @@ export function CurriculumTreePage() {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              gap: '8px',
-                              cursor: 'pointer',
-                              transition: 'all 150ms'
+                              gap: '8px'
                             }}
-                            title={`Xem chi tiết môn ${preCode}`}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
 <SvgIcon name={preMeta.icon} size={16} style={{ color: preMeta.statusType === 'passed' ? '#16a34a' : 'var(--color-mid-gray)' }} />
                               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {preCode} - {preCourse?.courseName || preCode}
+                                <span
+                                  title={displayTitle}
+                                  style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                                >
+                                  {displayTitle}
                                 </span>
-                                <span style={{ fontSize: '11px', color: 'var(--color-mid-gray)' }}>Môn tiên quyết</span>
+                                <span style={{ fontSize: '11px', color: 'var(--color-mid-gray)' }}>{item.note}</span>
                               </div>
                             </div>
                             <span className={`haui-badge ${preMeta.statusClass}`} style={{ fontSize: '11px', flexShrink: 0 }}>
@@ -1163,8 +1236,8 @@ export function CurriculumTreePage() {
                             </span>
                           </div>
                         );
-                      })
-                    )}
+                      });
+                    })()}
                   </div>
                 </div>
 
@@ -1181,10 +1254,13 @@ export function CurriculumTreePage() {
                     ) : (
                       Array.from(activeUnlockCodes).map((unCode) => {
                         const unCourse = courses.find((c) => c.courseCode === unCode);
+                        const unlockDisplayTitle = unCourse?.courseName && unCourse.courseName !== unCode
+                          ? `${unCode} - ${unCourse.courseName}`
+                          : unCode;
                         return (
                           <div
                             key={unCode}
-                            onClick={() => handleSelectCourse(unCode)}
+                            title={unlockDisplayTitle}
                             style={{
                               padding: '10px 12px',
                               borderRadius: '14px',
@@ -1192,22 +1268,23 @@ export function CurriculumTreePage() {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              gap: '8px',
-                              cursor: 'pointer',
-                              transition: 'all 150ms'
+                              gap: '8px'
                             }}
-                            title={`Xem chi tiết môn ${unCode}`}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                               <SvgIcon name="lock_open" size={16} style={{ color: 'var(--color-mid-gray)' }} />
                               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {unCode} - {unCourse?.courseName || unCode}
+                                <span
+                                  title={unlockDisplayTitle}
+                                  style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                                >
+                                  {unlockDisplayTitle}
                                 </span>
-                                <span style={{ fontSize: '11px', color: 'var(--color-mid-gray)' }}>Học phần sau</span>
+                                <span style={{ fontSize: '11px', color: 'var(--color-mid-gray)' }}>
+                                  {unCourse?.suggestedSemester ? `Gợi ý Kỳ ${unCourse.suggestedSemester}` : 'Học phần gợi ý tiếp theo'}
+                                </span>
                               </div>
                             </div>
-                            <SvgIcon name="arrow_forward" size={16} style={{ color: 'var(--color-mid-gray)' }} />
                           </div>
                         );
                       })
@@ -1227,26 +1304,15 @@ export function CurriculumTreePage() {
                     <span>Thêm vào Kế hoạch học tập</span>
                   </button>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                    <button
-                      type="button"
-                      className="haui-pill-btn-canvas"
-                      onClick={() => handleCheckCourseEligibility(selectedCourse.courseCode)}
-                      style={{ justifyContent: 'center', fontSize: '12px', padding: '8px' }}
-                    >
-                      <SvgIcon name="verified_user" size={16} />
-                      <span>Thẩm định Tiên quyết</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="haui-pill-btn-canvas"
-                      onClick={() => navigate('/chat')}
-                      style={{ justifyContent: 'center', fontSize: '12px', padding: '8px' }}
-                    >
-                      <SvgIcon name="support_agent" size={16} />
-                      <span>Tư vấn AI Advisor</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="haui-pill-btn-canvas"
+                    onClick={() => navigate('/chat')}
+                    style={{ justifyContent: 'center', fontSize: '12px', padding: '9px 14px', width: '100%' }}
+                  >
+                    <SvgIcon name="support_agent" size={16} />
+                    <span>Tư vấn AI Advisor</span>
+                  </button>
                 </div>
               </div>
             ) : null}

@@ -14,12 +14,66 @@ import { SvgIcon } from '../ui/SvgIcon.jsx';
  */
 export function Topbar({ collapsed = false, onToggleCollapse }) {
   const [apiConfig, setApiConfig] = useState(() => api.getConfig());
+  const [theme, setTheme] = useState(() => {
+    try {
+      return (
+        localStorage.getItem('haui_theme') ||
+        (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark'
+          ? 'dark'
+          : 'light')
+      );
+    } catch {
+      return 'light';
+    }
+  });
 
   useEffect(() => {
     return api.subscribe((nextConfig) => {
       setApiConfig(nextConfig);
     });
   }, []);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('haui_theme');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        setTheme('dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    } catch {}
+
+    const handleThemeSync = (e) => {
+      const nextTheme = e?.detail?.theme;
+      if (nextTheme === 'dark' || nextTheme === 'light') {
+        setTheme(nextTheme);
+      }
+    };
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('haui:theme-changed', handleThemeSync);
+      return () => window.removeEventListener('haui:theme-changed', handleThemeSync);
+    }
+    return undefined;
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try {
+      localStorage.setItem('haui_theme', next);
+      if (typeof document !== 'undefined') {
+        if (next === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+      }
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('haui:theme-changed', { detail: { theme: next } }));
+      }
+    } catch {}
+  };
 
   const student = apiConfig.sessionStudent;
 
@@ -40,8 +94,21 @@ export function Topbar({ collapsed = false, onToggleCollapse }) {
         )}
       </div>
 
-      {/* 2. Right: AI CTA + Avatar */}
+      {/* 2. Right: Theme Toggle + AI CTA + Avatar */}
       <div className="haui-topbar__right">
+        {/* Theme Toggle Icon Button */}
+        <button
+          type="button"
+          className="haui-topbar__icon-btn"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+          aria-label={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+            {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+          </span>
+        </button>
+
         {/* Quick AI Action Pill */}
         <Link
           to="/chat"

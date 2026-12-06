@@ -88,29 +88,6 @@ export function SettingsPage() {
   const [targetCpa, setTargetCpa] = useState('3.40');
   const [creditsLimit, setCreditsLimit] = useState('18');
 
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    try {
-      localStorage.setItem('haui_theme', next);
-      if (next === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-      }
-    } catch {}
-    showToast(next === 'dark' ? 'Đã bật chế độ tối (Dark mode)!' : 'Đã chuyển về giao diện sáng (Light mode)!');
-  };
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('haui_theme');
-      if (saved === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
-    } catch {}
-  }, []);
-
   // Password state
   const [oldPass, setOldPass] = useState('');
   const [newPass, setNewPass] = useState('');
@@ -142,17 +119,18 @@ export function SettingsPage() {
 
   const handleSave = () => {
     try {
+      const currentTheme = localStorage.getItem('haui_theme') || theme;
       localStorage.setItem('haui_email', email);
       localStorage.setItem('haui_notifs', JSON.stringify(notifs));
-      localStorage.setItem('haui_theme', theme);
-      localStorage.setItem('haui_settings', JSON.stringify({ semester, language, targetCpa, creditsLimit, theme }));
+      localStorage.setItem('haui_theme', currentTheme);
+      localStorage.setItem('haui_settings', JSON.stringify({ semester, language, targetCpa, creditsLimit, theme: currentTheme }));
     } catch {}
     showToast('Đã lưu tất cả các thay đổi cài đặt thành công!');
   };
 
   const handleReset = () => {
     setEmail('an.nguyen@example.com');
-    setSemester('sem7');
+    setSemester('sem5');
     setLanguage('vi');
     setTargetCpa('3.40');
     setCreditsLimit('18');
@@ -161,6 +139,9 @@ export function SettingsPage() {
       localStorage.setItem('haui_theme', 'light');
       if (typeof document !== 'undefined') {
         document.documentElement.removeAttribute('data-theme');
+      }
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('haui:theme-changed', { detail: { theme: 'light' } }));
       }
     } catch {}
     setNotifs({ plan: true, prereq: true, progress: true, planUpdate: true, grad: true });
@@ -209,22 +190,6 @@ export function SettingsPage() {
           <h1 style={{ fontSize: 30, fontWeight: 600, color: 'var(--color-ink)', margin: 0, letterSpacing: '-0.5px' }}>Cài đặt</h1>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            style={{
-              ...S.btnSecondary,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              cursor: 'pointer'
-            }}
-            title={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
-            aria-label={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
-          >
-            <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} size={18} />
-            <span>{theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'}</span>
-          </button>
           <button style={S.btnGhost} onClick={() => setModal('reset')}><Icon name="restart_alt" size={18} />Khôi phục mặc định</button>
           <button style={S.btnPrimary} onClick={handleSave}><Icon name="save" size={18} />Lưu cài đặt</button>
         </div>

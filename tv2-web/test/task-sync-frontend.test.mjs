@@ -230,5 +230,9 @@ test('7. CurriculumTreePage đã xóa chú thích sơ đồ, info sv.haui.edu.vn
   assert.ok(!code.includes('• {sem.meta}'));
   assert.ok(code.includes('blockFilter'));
   assert.ok(code.includes('Môn kiến thức:'));
+  assert.ok(!code.includes('Điểm lần gần nhất'));
+  assert.ok(code.includes('selectedCourse.missingPrerequisites'));
+  assert.ok(!code.includes('<span>Thẩm định Tiên quyết</span>'));
+  assert.ok(code.includes('Học phần gợi ý tiếp theo'));
 });
 
