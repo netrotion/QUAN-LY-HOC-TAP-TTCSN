@@ -350,10 +350,8 @@ export function CurriculumTreePage() {
           if (statusFilter !== 'all' && meta.statusType !== statusFilter) return false;
           if (blockFilter !== 'all') {
             const kb = (c.knowledgeBlock || '').toLowerCase();
-            if (blockFilter === 'major' && !kb.includes('chuyên ngành')) return false;
-            if (blockFilter === 'core' && !kb.includes('cơ sở') && !kb.includes('đại cương')) return false;
-            if (blockFilter === 'elective' && !kb.includes('tự chọn')) return false;
-            if (blockFilter === 'internship' && !kb.includes('thực tập') && !kb.includes('tốt nghiệp') && !kb.includes('đồ án')) return false;
+            if (blockFilter === 'general' && !kb.includes('giáo dục đại cương') && !kb.includes('đại cương')) return false;
+            if (blockFilter === 'professional' && !kb.includes('giáo dục chuyên nghiệp') && !kb.includes('chuyên ngành') && !kb.includes('cơ sở')) return false;
           }
           if (searchTerm) {
             const q = searchTerm.toLowerCase();
@@ -721,18 +719,16 @@ export function CurriculumTreePage() {
               <Select
                 value={blockFilter}
                 onChange={(e) => setBlockFilter(e.target.value)}
-                style={{ width: '190px' }}
+                style={{ width: '280px' }}
                 triggerStyle={{
                   padding: '6px 32px 6px 12px',
                   fontSize: '12px',
                   backgroundColor: 'var(--color-canvas)'
                 }}
               >
-                <option value="all">Tất cả môn kiến thức</option>
-                <option value="core">Đại cương & Cơ sở ngành</option>
-                <option value="major">Chuyên ngành</option>
-                <option value="elective">Tự chọn chuyên ngành</option>
-                <option value="internship">Thực tập &amp; Khóa luận</option>
+                <option value="all">Tất cả</option>
+                <option value="general">I. KIẾN THỨC GIÁO DỤC ĐẠI CƯƠNG</option>
+                <option value="professional">II. KIẾN THỨC GIÁO DỤC CHUYÊN NGHIỆP</option>
               </Select>
             </div>
 

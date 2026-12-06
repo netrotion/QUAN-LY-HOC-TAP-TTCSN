@@ -234,5 +234,7 @@ test('7. CurriculumTreePage đã xóa chú thích sơ đồ, info sv.haui.edu.vn
   assert.ok(code.includes('selectedCourse.missingPrerequisites'));
   assert.ok(!code.includes('<span>Thẩm định Tiên quyết</span>'));
   assert.ok(code.includes('Học phần gợi ý tiếp theo'));
+  assert.ok(code.includes('I. KIẾN THỨC GIÁO DỤC ĐẠI CƯƠNG'));
+  assert.ok(code.includes('II. KIẾN THỨC GIÁO DỤC CHUYÊN NGHIỆP'));
 });
 

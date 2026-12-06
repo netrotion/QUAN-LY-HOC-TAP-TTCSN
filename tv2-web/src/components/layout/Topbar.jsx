@@ -104,9 +104,7 @@ export function Topbar({ collapsed = false, onToggleCollapse }) {
           title={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
           aria-label={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
-            {theme === 'dark' ? 'light_mode' : 'dark_mode'}
-          </span>
+          <SvgIcon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} size={18} />
         </button>
 
         {/* Quick AI Action Pill */}
