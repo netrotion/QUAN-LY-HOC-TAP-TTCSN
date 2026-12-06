@@ -535,7 +535,8 @@ test('Task 3.12 - 17: Tiến độ hoàn thành hồ sơ tính đúng theo số 
     })
   );
   assert.ok(partialHtml.includes('3/8 (38%)'), 'Khi chỉ có 3/8 thông tin cá nhân & liên hệ, tiến độ phải hiển thị 3/8 (38%)');
-  assert.ok(partialHtml.includes('Còn thiếu 5 thông tin trong hồ sơ'), 'Phải hiển thị số thông tin còn thiếu');
+  assert.ok(!partialHtml.includes('Còn thiếu 5 thông tin trong hồ sơ'), 'Không còn hiển thị dòng thông báo số thông tin còn thiếu');
+  assert.ok(!partialHtml.includes('Office 365'), 'Không còn hiển thị nhãn Office 365');
 
   const fullHtml = ReactDOMServer.renderToStaticMarkup(
     React.createElement(StudentProfilePage, {

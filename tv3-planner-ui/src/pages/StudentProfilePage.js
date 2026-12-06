@@ -1204,14 +1204,7 @@ export function StudentProfilePage({
                   transition: 'width 0.5s ease'
                 }
               })
-            ),
-            profileCompletion !== 100
-              ? React.createElement(
-                  'p',
-                  { style: { fontSize: '12px', color: 'var(--color-mid-gray, #737373)', margin: '4px 0 0', lineHeight: 1.4 } },
-                  `Còn thiếu ${totalProfileFieldCount - filledProfileFieldCount} thông tin trong hồ sơ. Bổ sung đầy đủ để hoàn thiện.`
-                )
-              : null
+            )
           ),
 
           // Divider
@@ -1386,21 +1379,6 @@ export function StudentProfilePage({
                 React.createElement('h3', { style: { margin: 0, fontSize: '18px', fontWeight: 600, color: 'var(--color-ink, #0a0a0a)' } }, 'Thông tin cá nhân & Liên hệ'),
                 React.createElement('span', { style: { fontSize: '12px', color: 'var(--color-mid-gray, #737373)' } }, 'Thông tin phục vụ liên lạc trực tiếp và lưu trữ học bạ')
               )
-            ),
-            React.createElement(
-              'span',
-              {
-                style: {
-                  padding: '2px 10px',
-                  borderRadius: '9999px',
-                  fontSize: '11px',
-                  backgroundColor: 'var(--color-canvas, #f5f5f5)',
-                  color: 'var(--color-mid-gray, #737373)',
-                  border: '1px solid var(--color-hairline, #e5e5e5)',
-                  fontWeight: 500
-                }
-              },
-              'Nhóm 01'
             )
           ),
 
@@ -1513,12 +1491,7 @@ export function StudentProfilePage({
             React.createElement(
               'div',
               { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
-              React.createElement(
-                'div',
-                { style: { display: 'flex', justifyContent: 'space-between', fontSize: '13px' } },
-                React.createElement('label', { style: { fontWeight: 500, color: 'var(--color-ink, #0a0a0a)' } }, 'Email trường cấp'),
-                React.createElement('span', { style: { color: 'var(--color-mid-gray, #737373)', fontSize: '11px' } }, 'Office 365')
-              ),
+              React.createElement('label', { style: { fontSize: '13px', fontWeight: 500, color: 'var(--color-ink, #0a0a0a)' } }, 'Email trường cấp'),
               React.createElement(
                 'div',
                 { style: { position: 'relative' } },
