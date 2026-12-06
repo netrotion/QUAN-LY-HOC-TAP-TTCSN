@@ -1056,10 +1056,10 @@ export function CurriculumTreePage() {
 
                 {/* Academic Status Banner */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', backgroundColor: 'var(--color-canvas)', padding: '12px 14px', borderRadius: '16px' }}>
-                  <div>
+                  <div style={{ width: 'fit-content', textAlign: 'center' }}>
                     <p style={{ margin: 0, fontSize: '11px', color: 'var(--color-mid-gray)' }}>Điểm lần gần nhất</p>
                     <p style={{ margin: '2px 0 0', fontSize: '14px', fontWeight: 600, color: 'var(--color-ink)' }}>
-                      {selectedCourse.letterGrade ? `${selectedCourse.letterGrade} (${selectedCourse.semesterCode || 'e-HaUI'})` : 'Chưa có điểm'}
+                      {selectedCourse.letterGrade || 'Chưa có điểm'}
                     </p>
                   </div>
                   <div>
